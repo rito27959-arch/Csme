@@ -102,7 +102,7 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $v = "0.6.0"
+          $v = "1.0.0"
           if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart("v") }
           "value=$v" >> $env:GITHUB_OUTPUT
       - name: Image applicative (sans installation)
