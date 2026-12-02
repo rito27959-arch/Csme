@@ -83,6 +83,7 @@ public final class MainShell implements Navigator {
     public MainShell(AppContext ctx, Runnable onLogout) {
         this.ctx = ctx;
         this.onLogout = onLogout;
+        com.csme.desktop.ui.common.Formats.setCurrency(ctx.session().user().currency());
         this.monitor = new ConnectionMonitor(ctx.api().client());
         root.getStyleClass().add("csme-window");
         content.getStyleClass().add("csme-content");
@@ -173,6 +174,10 @@ public final class MainShell implements Navigator {
             case ROLES -> new RolesPage(ctx, overlay);
             case AUDIT -> new AuditPage(ctx, overlay, false);
             case SETTINGS -> new SettingsPage(ctx, overlay);
+            case CUSTOMERS -> new com.csme.desktop.ui.partners.CustomersPage(ctx, overlay);
+            case SUPPLIERS -> new com.csme.desktop.ui.partners.SuppliersPage(ctx, overlay);
+            case PRODUCTS -> new com.csme.desktop.ui.catalog.ProductsPage(ctx, overlay);
+            case STOCK -> new com.csme.desktop.ui.stock.StockPage(ctx, overlay);
             default -> null;
         };
     }
@@ -234,6 +239,10 @@ public final class MainShell implements Navigator {
         addCreate(commands, Destination.AGENCIES, ErpModule.AGENCIES, "Nouvelle agence");
         addCreate(commands, Destination.DEPARTMENTS, ErpModule.DEPARTMENTS, "Nouveau département");
         addCreate(commands, Destination.ROLES, ErpModule.ROLES, "Nouveau rôle");
+        addCreate(commands, Destination.CUSTOMERS, ErpModule.CUSTOMERS, "Nouveau client");
+        addCreate(commands, Destination.SUPPLIERS, ErpModule.SUPPLIERS, "Nouveau fournisseur");
+        addCreate(commands, Destination.PRODUCTS, ErpModule.PRODUCTS, "Nouveau produit");
+        addCreate(commands, Destination.STOCK, ErpModule.STOCK, "Entrée de stock");
         commands.add(new CommandPalette.Command(ctx.theme().darkProperty().get() ? "Passer en mode clair" : "Passer en mode sombre",
                 "Apparence", ctx.theme().darkProperty().get() ? "sun" : "moon", "graphite", null, this::toggleTheme));
         commands.add(new CommandPalette.Command("Changer mon mot de passe", "Compte", "key", "gray", null,
@@ -266,18 +275,13 @@ public final class MainShell implements Navigator {
         nav.setFillWidth(true);
         nav.setStyle("-fx-padding: 0 10 10 10;");
         List<Destination> visible = visibleDestinations();
-        boolean sa = ctx.session().isSuperAdmin();
         List<Destination> ready = visible.stream().filter(Destination::available).toList();
-        if (sa) {
-            addSection(nav, "Plateforme", ready);
-        } else {
-            addSection(nav, null, ready.stream().filter(d -> d == Destination.DASHBOARD).toList());
-            addSection(nav, "Organisation", ready.stream()
-                    .filter(d -> d == Destination.AGENCIES || d == Destination.DEPARTMENTS).toList());
-            addSection(nav, "Accès et sécurité", ready.stream()
-                    .filter(d -> d == Destination.USERS || d == Destination.ROLES || d == Destination.AUDIT).toList());
-            addSection(nav, "Entreprise", ready.stream().filter(d -> d == Destination.SETTINGS).toList());
+        // Regroupement par section, dans l'ordre de l'énumération.
+        java.util.Map<String, List<Destination>> sections = new java.util.LinkedHashMap<>();
+        for (Destination d : ready) {
+            sections.computeIfAbsent(d.section() == null ? "" : d.section(), k -> new ArrayList<>()).add(d);
         }
+        sections.forEach((title, entries) -> addSection(nav, title.isEmpty() ? null : title, entries));
         List<Destination> upcoming = visible.stream().filter(d -> !d.available()).toList();
         if (!upcoming.isEmpty()) {
             addUpcoming(nav, upcoming);

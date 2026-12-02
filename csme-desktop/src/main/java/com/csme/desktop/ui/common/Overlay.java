@@ -25,8 +25,10 @@ public final class Overlay {
 
     private final ModalPane modal = new ModalPane();
     private final VBox banners = new VBox(8);
+    private final StackPane root;
 
     public Overlay(StackPane root) {
+        this.root = root;
         modal.setAlignment(Pos.TOP_CENTER);
         modal.usePredefinedTransitionFactories(javafx.geometry.Side.TOP);
         modal.setPersistent(false);
@@ -59,6 +61,25 @@ public final class Overlay {
         sheet.setMaxHeight(VBox.USE_PREF_SIZE);
         StackPane.setMargin(sheet, new Insets(48, 0, 0, 0));
         modal.show(sheet);
+    }
+
+    /** Feuille plus large, avec défilement si le contenu dépasse la hauteur de la fenêtre. */
+    public void sheet(String title, Node content, double width, Button... buttons) {
+        javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("csme-sheet-scroll");
+        scroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.maxHeightProperty().bind(javafx.beans.binding.Bindings.max(200,
+                javafx.beans.binding.Bindings.subtract(root.heightProperty(), 230)));
+        if (content instanceof javafx.scene.layout.Region r) {
+            scroll.prefViewportHeightProperty().bind(r.heightProperty());
+        }
+        sheet(title, scroll, buttons);
+        javafx.scene.Parent sheet = scroll.getParent();
+        if (sheet instanceof VBox box) {
+            box.setMaxWidth(width);
+            box.setPrefWidth(width);
+        }
     }
 
     /** Affiche un contenu libre au centre haut (utilisé par la palette de commandes). */

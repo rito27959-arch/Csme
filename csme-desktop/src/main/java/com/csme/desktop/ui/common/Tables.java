@@ -80,4 +80,49 @@ public final class Tables {
         }
         return col;
     }
+
+    /** Colonne numérique alignée à droite (montants, quantités), triable sur la valeur. */
+    public static <S> TableColumn<S, S> number(String title, Function<S, java.math.BigDecimal> value,
+                                               Function<java.math.BigDecimal, String> format) {
+        TableColumn<S, S> col = new TableColumn<>(title);
+        col.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        col.setComparator((a, b) -> {
+            java.math.BigDecimal x = value.apply(a);
+            java.math.BigDecimal y = value.apply(b);
+            return x == null ? (y == null ? 0 : -1) : y == null ? 1 : x.compareTo(y);
+        });
+        col.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(S item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(null);
+                setText(empty || item == null ? null : format.apply(value.apply(item)));
+            }
+        });
+        col.getStyleClass().add("csme-num");
+        col.setPrefWidth(110);
+        return col;
+    }
+
+    /** Colonne principale : titre en gras et sous-titre discret (ex. nom et référence). */
+    public static <S> TableColumn<S, S> titled(String title, Function<S, String> main, Function<S, String> sub) {
+        TableColumn<S, S> col = node(title, item -> {
+            Label m = new Label(main.apply(item));
+            m.getStyleClass().add("csme-cell-title");
+            String s = sub.apply(item);
+            if (s == null || s.isBlank()) {
+                return m;
+            }
+            Label d = new Label(s);
+            d.getStyleClass().add("csme-cell-sub");
+            javafx.scene.layout.VBox box = new javafx.scene.layout.VBox(1, m, d);
+            box.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            return box;
+        });
+        col.setSortable(true);
+        col.setPrefWidth(250);
+        col.setMinWidth(160);
+        col.setComparator((a, b) -> String.CASE_INSENSITIVE_ORDER.compare(main.apply(a), main.apply(b)));
+        return col;
+    }
 }

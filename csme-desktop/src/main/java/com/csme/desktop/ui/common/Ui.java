@@ -207,6 +207,25 @@ public final class Ui {
         }
 
         public Form field(String key, String label, Node input) {
+            grid.add(cell(key, label, input), 0, row++);
+            return this;
+        }
+
+        /** Deux champs côte à côte (ex. prix d'achat et prix de vente). */
+        public Form pair(String key1, String label1, Node input1, String key2, String label2, Node input2) {
+            VBox a = cell(key1, label1, input1);
+            VBox b = cell(key2, label2, input2);
+            HBox.setHgrow(a, Priority.ALWAYS);
+            HBox.setHgrow(b, Priority.ALWAYS);
+            a.setMaxWidth(Double.MAX_VALUE);
+            b.setMaxWidth(Double.MAX_VALUE);
+            a.setPrefWidth(10);
+            b.setPrefWidth(10);
+            grid.add(new HBox(14, a, b), 0, row++);
+            return this;
+        }
+
+        private VBox cell(String key, String label, Node input) {
             Label l = new Label(label);
             l.getStyleClass().add("csme-field-label");
             Label err = new Label();
@@ -217,11 +236,11 @@ public final class Ui {
             errors.put(key, err);
             if (input instanceof Region r) {
                 r.setMaxWidth(Double.MAX_VALUE);
+                r.setMinWidth(40);
             }
             VBox cell = new VBox(5, l, input, err);
             cell.setPadding(new Insets(0, 0, 8, 0));
-            grid.add(cell, 0, row++);
-            return this;
+            return cell;
         }
 
         public Form full(Node node) {

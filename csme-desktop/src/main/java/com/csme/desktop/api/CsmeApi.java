@@ -26,6 +26,23 @@ import com.csme.shared.dto.UserDtos.RoleDto;
 import com.csme.shared.dto.UserDtos.SaveRoleRequest;
 import com.csme.shared.dto.UserDtos.UpdateUserRequest;
 import com.csme.shared.dto.UserDtos.UserDto;
+import com.csme.shared.dto.CatalogDtos.CategoryDto;
+import com.csme.shared.dto.CatalogDtos.ProductDto;
+import com.csme.shared.dto.CatalogDtos.SaveCategoryRequest;
+import com.csme.shared.dto.CatalogDtos.SaveProductRequest;
+import com.csme.shared.dto.PartnerDtos.CustomerDto;
+import com.csme.shared.dto.PartnerDtos.SaveCustomerRequest;
+import com.csme.shared.dto.PartnerDtos.SaveSupplierRequest;
+import com.csme.shared.dto.PartnerDtos.SupplierDto;
+import com.csme.shared.dto.StockDtos.InventoryRequest;
+import com.csme.shared.dto.StockDtos.InventoryResult;
+import com.csme.shared.dto.StockDtos.MovementDto;
+import com.csme.shared.dto.StockDtos.SaveWarehouseRequest;
+import com.csme.shared.dto.StockDtos.StockLevelDto;
+import com.csme.shared.dto.StockDtos.StockOperationRequest;
+import com.csme.shared.dto.StockDtos.StockOverview;
+import com.csme.shared.dto.StockDtos.TransferRequest;
+import com.csme.shared.dto.StockDtos.WarehouseDto;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -186,5 +203,123 @@ public final class CsmeApi {
     public PageResponse<AuditLogDto> audit(String action, int page, int size) {
         String a = action == null || action.isBlank() ? "" : "&action=" + URLEncoder.encode(action, StandardCharsets.UTF_8);
         return client.get(ApiRoutes.AUDIT + "?page=" + page + "&size=" + size + a, new TypeReference<>() { });
+    }
+
+    // Clients et fournisseurs ---------------------------------------------------------
+    public List<CustomerDto> customers() {
+        return client.get(ApiRoutes.CUSTOMERS, new TypeReference<>() { });
+    }
+
+    public CustomerDto createCustomer(SaveCustomerRequest request) {
+        return client.post(ApiRoutes.CUSTOMERS, request, new TypeReference<>() { });
+    }
+
+    public CustomerDto updateCustomer(UUID id, SaveCustomerRequest request) {
+        return client.put(ApiRoutes.CUSTOMERS + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public CustomerDto setCustomerActive(UUID id, boolean active) {
+        return client.patch(ApiRoutes.CUSTOMERS + "/" + id + "/active", new SetActiveRequest(active), new TypeReference<>() { });
+    }
+
+    public List<SupplierDto> suppliers() {
+        return client.get(ApiRoutes.SUPPLIERS, new TypeReference<>() { });
+    }
+
+    public SupplierDto createSupplier(SaveSupplierRequest request) {
+        return client.post(ApiRoutes.SUPPLIERS, request, new TypeReference<>() { });
+    }
+
+    public SupplierDto updateSupplier(UUID id, SaveSupplierRequest request) {
+        return client.put(ApiRoutes.SUPPLIERS + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public SupplierDto setSupplierActive(UUID id, boolean active) {
+        return client.patch(ApiRoutes.SUPPLIERS + "/" + id + "/active", new SetActiveRequest(active), new TypeReference<>() { });
+    }
+
+    // Catalogue ------------------------------------------------------------------------
+    public List<CategoryDto> categories() {
+        return client.get(ApiRoutes.CATEGORIES, new TypeReference<>() { });
+    }
+
+    public CategoryDto createCategory(String name) {
+        return client.post(ApiRoutes.CATEGORIES, new SaveCategoryRequest(name), new TypeReference<>() { });
+    }
+
+    public CategoryDto renameCategory(UUID id, String name) {
+        return client.put(ApiRoutes.CATEGORIES + "/" + id, new SaveCategoryRequest(name), new TypeReference<>() { });
+    }
+
+    public void deleteCategory(UUID id) {
+        client.delete(ApiRoutes.CATEGORIES + "/" + id);
+    }
+
+    public List<ProductDto> products() {
+        return client.get(ApiRoutes.PRODUCTS, new TypeReference<>() { });
+    }
+
+    public ProductDto createProduct(SaveProductRequest request) {
+        return client.post(ApiRoutes.PRODUCTS, request, new TypeReference<>() { });
+    }
+
+    public ProductDto updateProduct(UUID id, SaveProductRequest request) {
+        return client.put(ApiRoutes.PRODUCTS + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public ProductDto setProductActive(UUID id, boolean active) {
+        return client.patch(ApiRoutes.PRODUCTS + "/" + id + "/active", new SetActiveRequest(active), new TypeReference<>() { });
+    }
+
+    // Stocks ---------------------------------------------------------------------------
+    public List<WarehouseDto> warehouses() {
+        return client.get(ApiRoutes.WAREHOUSES, new TypeReference<>() { });
+    }
+
+    public WarehouseDto createWarehouse(SaveWarehouseRequest request) {
+        return client.post(ApiRoutes.WAREHOUSES, request, new TypeReference<>() { });
+    }
+
+    public WarehouseDto updateWarehouse(UUID id, SaveWarehouseRequest request) {
+        return client.put(ApiRoutes.WAREHOUSES + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public WarehouseDto setWarehouseActive(UUID id, boolean active) {
+        return client.patch(ApiRoutes.WAREHOUSES + "/" + id + "/active", new SetActiveRequest(active), new TypeReference<>() { });
+    }
+
+    public List<StockLevelDto> stockLevels(UUID warehouseId) {
+        return client.get(ApiRoutes.STOCK_LEVELS + (warehouseId == null ? "" : "?warehouseId=" + warehouseId),
+                new TypeReference<>() { });
+    }
+
+    public StockOverview stockOverview() {
+        return client.get(ApiRoutes.STOCK_OVERVIEW, new TypeReference<>() { });
+    }
+
+    public PageResponse<MovementDto> stockMovements(UUID productId, UUID warehouseId, String kind, int page, int size) {
+        StringBuilder q = new StringBuilder("?page=" + page + "&size=" + size);
+        if (productId != null) {
+            q.append("&productId=").append(productId);
+        }
+        if (warehouseId != null) {
+            q.append("&warehouseId=").append(warehouseId);
+        }
+        if (kind != null) {
+            q.append("&kind=").append(kind);
+        }
+        return client.get(ApiRoutes.STOCK_MOVEMENTS + q, new TypeReference<>() { });
+    }
+
+    public MovementDto stockOperation(StockOperationRequest request) {
+        return client.post(ApiRoutes.STOCK_OPERATIONS, request, new TypeReference<>() { });
+    }
+
+    public List<MovementDto> stockTransfer(TransferRequest request) {
+        return client.post(ApiRoutes.STOCK_TRANSFERS, request, new TypeReference<>() { });
+    }
+
+    public InventoryResult stockInventory(InventoryRequest request) {
+        return client.post(ApiRoutes.STOCK_INVENTORIES, request, new TypeReference<>() { });
     }
 }

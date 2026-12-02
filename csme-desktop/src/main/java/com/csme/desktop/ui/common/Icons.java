@@ -54,7 +54,26 @@ public final class Icons {
             Map.entry("layers", "M12 3l9 5l-9 5l-9-5z M3 13l9 5l9-5 M3 17.5l9 5l9-5"),
             Map.entry("trash", "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"),
             Map.entry("clock", "M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z M12 7v5l3 2"),
-            Map.entry("activity", "M3 12h4l3-8l4 16l3-8h4"));
+            Map.entry("activity", "M3 12h4l3-8l4 16l3-8h4"),
+            Map.entry("tag", "M3 12V4h8l10 10l-8 8z M7.5 8.5h0.01"),
+            Map.entry("receipt", "M5 3h14v18l-3-2l-2 2l-2-2l-2 2l-2-2l-3 2z M9 8h6 M9 12h6 M9 16h4"),
+            Map.entry("bank", "M3 10l9-6l9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 21h18"),
+            Map.entry("book", "M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4z M20 4h-6 M20 4v15h-6"),
+            Map.entry("person", "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"),
+            Map.entry("person-plus", "M10 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M2 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 4 1.3 M19 14v6 M16 17h6"),
+            Map.entry("target", "M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M12 12h0.01"),
+            Map.entry("cash", "M2 6h20v12H2z M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M6 9v6 M18 9v6"),
+            Map.entry("arrow-up", "M12 19V5 M5 12l7-7l7 7"),
+            Map.entry("arrow-down", "M12 5v14 M19 12l-7 7l-7-7"),
+            Map.entry("swap", "M7 4L3 8l4 4 M3 8h14 M17 20l4-4l-4-4 M21 16H7"),
+            Map.entry("print", "M6 9V3h12v6 M6 18H4v-7h16v7h-2 M7 14h10v7H7z"),
+            Map.entry("undo", "M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"),
+            Map.entry("x", "M6 6l12 12 M18 6L6 18"),
+            Map.entry("percent", "M19 5L5 19 M7 9a2 2 0 1 0 0-4a2 2 0 0 0 0 4z M17 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4z"),
+            Map.entry("send", "M22 2L11 13 M22 2l-7 20l-4-9l-9-4z"),
+            Map.entry("star", "M12 3l2.8 5.7l6.2 0.9l-4.5 4.4l1.1 6.2L12 17.3l-5.6 2.9l1.1-6.2L3 9.6l6.2-0.9z"),
+            Map.entry("car", "M3 13l2-6h14l2 6v5h-3v-2H6v2H3z M3 13h18 M7 16h0.01 M17 16h0.01"),
+            Map.entry("download", "M12 3v12 M7 10l5 5l5-5 M4 21h16"));
 
     private Icons() {
     }

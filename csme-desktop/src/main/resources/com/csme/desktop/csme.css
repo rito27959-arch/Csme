@@ -842,3 +842,169 @@
     -fx-text-fill: -color-fg-muted;
     -fx-min-width: 150px;
 }
+
+/* ================================================================== modules métier */
+
+/* Cartes d'indicateurs des modules */
+.csme-stat {
+    -fx-padding: 14 16 14 16;
+}
+
+.csme-stat-value {
+    -fx-font-family: "Inter Display Bold";
+    -fx-font-size: 24px;
+}
+
+.csme-stat-note {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.csme-tone-success { -fx-text-fill: -color-success-fg; }
+.csme-tone-warning { -fx-text-fill: -color-warning-fg; }
+.csme-tone-danger  { -fx-text-fill: -color-danger-fg; }
+.csme-tone-accent  { -fx-text-fill: -color-accent-fg; }
+
+/* Contrôle segmenté (NSSegmentedControl / UISegmentedControl) */
+.csme-segmented {
+    -fx-background-color: -color-neutral-muted;
+    -fx-background-radius: 9px;
+    -fx-padding: 2;
+    -fx-spacing: 2;
+}
+
+.csme-segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 7px;
+    -fx-border-width: 0;
+    -fx-padding: 5 14 5 14;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-fg-default;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.csme-segment:hover {
+    -fx-background-color: rgba(127, 127, 127, 0.10);
+}
+
+.csme-segment:selected {
+    -fx-background-color: -color-bg-default;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.14), 4, 0, 0, 1);
+    -fx-font-family: "Inter SemiBold";
+}
+
+.csme-toolbar {
+    -fx-padding: 2 0 2 0;
+}
+
+/* Tableaux : colonnes numériques et cellule principale */
+.table-view .csme-num {
+    -fx-alignment: center-right;
+}
+
+.table-view .csme-num .label {
+    -fx-alignment: center-right;
+}
+
+.csme-cell-title {
+    -fx-font-family: "Inter Medium";
+}
+
+.csme-cell-sub {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.table-view .table-row-cell:selected .csme-cell-sub {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.csme-decimal {
+    -fx-alignment: center-right;
+}
+
+.csme-sheet-scroll,
+.csme-sheet-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+
+/* Jauge de stock dans les tableaux */
+.csme-meter {
+    -fx-background-color: -color-neutral-muted;
+    -fx-background-radius: 999px;
+    -fx-pref-height: 5px;
+    -fx-max-height: 5px;
+}
+
+.csme-meter-fill {
+    -fx-background-radius: 999px;
+    -fx-pref-height: 5px;
+    -fx-max-height: 5px;
+}
+
+.csme-meter-ok      { -fx-background-color: -csme-green; }
+.csme-meter-low     { -fx-background-color: -csme-orange; }
+.csme-meter-empty   { -fx-background-color: -csme-red; }
+
+/* Total en pied de document */
+.csme-total-row .label {
+    -fx-font-size: 13px;
+}
+
+.csme-total-grand .label {
+    -fx-font-family: "Inter Display Bold";
+    -fx-font-size: 20px;
+}
+
+.csme-doc-number {
+    -fx-font-family: "Inter SemiBold";
+}
+
+/* Lignes de document éditables */
+.csme-lines {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 12px;
+    -fx-padding: 10;
+}
+
+.csme-line-row {
+    -fx-padding: 6 4 6 4;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+}
+
+.csme-line-head .label {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Fiche détaillée (panneau d'un document) */
+.csme-detail-key {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.csme-detail-value {
+    -fx-font-family: "Inter Medium";
+}
+
+/* Barres horizontales des rapports */
+.csme-hbar {
+    -fx-background-color: -csme-blue;
+    -fx-background-radius: 4px;
+    -fx-pref-height: 8px;
+    -fx-max-height: 8px;
+}
+
+.csme-hbar-track {
+    -fx-background-color: -color-neutral-muted;
+    -fx-background-radius: 4px;
+    -fx-pref-height: 8px;
+    -fx-max-height: 8px;
+}

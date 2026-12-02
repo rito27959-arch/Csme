@@ -50,6 +50,8 @@ public abstract class ViewModel {
         }, failure -> {
             busy.set(false);
             ApiException api = failure instanceof ApiException e ? e
+                    : failure instanceof IllegalArgumentException input
+                    ? new ApiException(-1, "INPUT_ERROR", input.getMessage(), Map.of())
                     : new ApiException(-1, "CLIENT_ERROR", "Erreur inattendue : " + failure.getMessage(), Map.of());
             error.set(api.getMessage());
             fieldErrors.set(api.fieldErrors());
