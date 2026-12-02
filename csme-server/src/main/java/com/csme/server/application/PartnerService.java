@@ -28,11 +28,19 @@ public class PartnerService {
     static final Pattern CODE = Pattern.compile("^[A-Z0-9][A-Z0-9_-]{0,31}$");
 
     private static final String CUSTOMER_SELECT = """
-            select c.*, 0 as balance, 0 as revenue
+            select c.*,
+                   coalesce((select sum(d.total - d.paid - d.credited) from trade_documents d where d.customer_id = c.id
+                             and d.kind = 'INVOICE' and d.status in ('VALIDATED', 'PARTIAL')), 0) as balance,
+                   coalesce((select sum(d.total - d.credited) from trade_documents d where d.customer_id = c.id
+                             and d.kind = 'INVOICE' and d.status in ('VALIDATED', 'PARTIAL', 'PAID')), 0) as revenue
             from customers c where c.company_id = :company""";
 
     private static final String SUPPLIER_SELECT = """
-            select s.*, 0 as balance, 0 as purchases
+            select s.*,
+                   coalesce((select sum(d.total - d.paid - d.credited) from trade_documents d where d.supplier_id = s.id
+                             and d.kind = 'INVOICE' and d.status in ('VALIDATED', 'PARTIAL')), 0) as balance,
+                   coalesce((select sum(d.total - d.credited) from trade_documents d where d.supplier_id = s.id
+                             and d.kind = 'INVOICE' and d.status in ('VALIDATED', 'PARTIAL', 'PAID')), 0) as purchases
             from suppliers s where s.company_id = :company""";
 
     private static final RowMapper<CustomerDto> CUSTOMER = (rs, i) -> new CustomerDto(

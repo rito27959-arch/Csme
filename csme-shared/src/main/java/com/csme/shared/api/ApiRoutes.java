@@ -42,6 +42,35 @@ public final class ApiRoutes {
     public static final String STOCK_INVENTORIES = STOCK + "/inventories";
     public static final String STOCK_OVERVIEW = STOCK + "/overview";
 
+    public static final String SALES = BASE + "/sales";
+    public static final String SALES_DOCUMENTS = SALES + "/documents";
+    public static final String SALES_OVERVIEW = SALES + "/overview";
+    public static final String SALES_CHECKOUT = SALES + "/checkout";
+    public static final String SALES_TARGETS = SALES + "/targets";
+    public static final String SALESPEOPLE = SALES + "/salespeople";
+    public static final String PURCHASES = BASE + "/purchases";
+    public static final String PURCHASE_DOCUMENTS = PURCHASES + "/documents";
+    public static final String PURCHASES_OVERVIEW = PURCHASES + "/overview";
+
+    public static final String PAYMENT_METHODS = BASE + "/payment-methods";
+    public static final String CASH_REGISTERS = BASE + "/cash/registers";
+    public static final String CASH_SESSIONS = BASE + "/cash/sessions";
+    public static final String BANK_ACCOUNTS = BASE + "/bank/accounts";
+
+    public static final String ACCOUNTING = BASE + "/accounting";
+    public static final String ACCOUNTS = ACCOUNTING + "/accounts";
+    public static final String ENTRIES = ACCOUNTING + "/entries";
+    public static final String LEDGER = ACCOUNTING + "/ledger";
+    public static final String TRIAL_BALANCE = ACCOUNTING + "/trial-balance";
+    public static final String STATEMENTS = ACCOUNTING + "/statements";
+    public static final String PERIODS = ACCOUNTING + "/periods";
+    public static final String FINANCE = BASE + "/finance";
+    public static final String FINANCE_OVERVIEW = FINANCE + "/overview";
+    public static final String EXPENSES = FINANCE + "/expenses";
+    public static final String EXPENSE_CATEGORIES = FINANCE + "/expense-categories";
+    public static final String BUDGETS = FINANCE + "/budgets";
+    public static final String AGING = FINANCE + "/aging";
+
     public static final String HEALTH = "/actuator/health";
 
     private ApiRoutes() {
