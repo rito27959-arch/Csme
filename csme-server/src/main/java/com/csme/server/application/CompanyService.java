@@ -57,6 +57,12 @@ public class CompanyService {
     }
 
     public CompanyDto create(CreateCompanyRequest request) {
+        validate(request);
+        return system.call(() -> persist(request));
+    }
+
+    /** Validation complète d'une demande de création (sans accès à la base). */
+    void validate(CreateCompanyRequest request) {
         if (request == null) {
             Checks.start().required("name", null, "Le nom").throwIfInvalid();
         }
@@ -80,33 +86,41 @@ public class CompanyService {
                 .email("adminEmail", adminEmail)
                 .password("adminPassword", request.adminPassword(), adminEmail)
                 .throwIfInvalid();
+    }
 
-        return system.call(() -> {
-            if (companies.existsByCode(code)) {
-                throw new ConflictException("Une entreprise utilise déjà le code " + code + ".");
+    /**
+     * Crée l'entreprise, ses rôles prédéfinis et son directeur général. Doit être appelée en portée système,
+     * dans une transaction ouverte par l'appelant, avec une demande déjà validée.
+     */
+    CompanyDto persist(CreateCompanyRequest request) {
+        String code = upper(request.code());
+        String currency = upper(request.currency());
+        String country = upper(request.country());
+        String adminEmail = Checks.normalizeEmail(request.adminEmail());
+        if (companies.existsByCode(code)) {
+            throw new ConflictException("Une entreprise utilise déjà le code " + code + ".");
+        }
+        if (users.existsByEmail(adminEmail)) {
+            throw new ConflictException("Cette adresse électronique est déjà utilisée.");
+        }
+        Company company = companies.save(new Company(code, request.name().strip(),
+                Checks.clean(request.legalName()), currency, country));
+        Role generalManager = null;
+        for (DefaultRoles.Template template : DefaultRoles.all()) {
+            Role role = roles.save(new Role(company.getId(), template.name(), template.description(), true,
+                    template.permissions()));
+            if (DefaultRoles.GENERAL_MANAGER.equals(template.name())) {
+                generalManager = role;
             }
-            if (users.existsByEmail(adminEmail)) {
-                throw new ConflictException("Cette adresse électronique est déjà utilisée.");
-            }
-            Company company = companies.save(new Company(code, request.name().strip(),
-                    Checks.clean(request.legalName()), currency, country));
-            Role generalManager = null;
-            for (DefaultRoles.Template template : DefaultRoles.all()) {
-                Role role = roles.save(new Role(company.getId(), template.name(), template.description(), true,
-                        template.permissions()));
-                if (DefaultRoles.GENERAL_MANAGER.equals(template.name())) {
-                    generalManager = role;
-                }
-            }
-            AppUser admin = AppUser.companyUser(company.getId(), adminEmail, request.adminFullName().strip(),
-                    DefaultRoles.GENERAL_MANAGER, passwordEncoder.encode(request.adminPassword()));
-            admin.replaceRoles(List.of(generalManager));
-            users.save(admin);
-            audit.successForCompany(company.getId(), "COMPANY_CREATED", "Company", company.getId(),
-                    Map.of("code", code, "name", company.getName(), "currency", currency, "country", country,
-                            "adminEmail", adminEmail));
-            return toDto(company);
-        });
+        }
+        AppUser admin = AppUser.companyUser(company.getId(), adminEmail, request.adminFullName().strip(),
+                DefaultRoles.GENERAL_MANAGER, passwordEncoder.encode(request.adminPassword()));
+        admin.replaceRoles(List.of(generalManager));
+        users.save(admin);
+        audit.successForCompany(company.getId(), "COMPANY_CREATED", "Company", company.getId(),
+                Map.of("code", code, "name", company.getName(), "currency", currency, "country", country,
+                        "adminEmail", adminEmail));
+        return toDto(company);
     }
 
     public CompanyDto setActive(UUID id, boolean active) {

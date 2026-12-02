@@ -79,6 +79,11 @@ public final class ApiClient {
         send("POST", path, body, null, true);
     }
 
+    /** Lecture sans jeton (état du premier lancement). */
+    public <T> T getAnonymous(String path, TypeReference<T> type) {
+        return send("GET", path, null, type, false);
+    }
+
     /** Appel sans jeton (connexion, déconnexion). */
     public <T> T postAnonymous(String path, Object body, TypeReference<T> type) {
         return send("POST", path, body, type, false);

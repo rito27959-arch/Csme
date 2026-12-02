@@ -389,10 +389,11 @@ public final class MainShell implements Navigator {
         dot.getStyleClass().add("csme-status-dot");
         HBox status = new HBox(dot, statusText);
         status.getStyleClass().add("csme-status");
-        monitor.stateProperty().addListener((obs, o, n) -> renderStatus(status, statusText, n));
-        renderStatus(status, statusText, monitor.stateProperty().get());
+        boolean local = ctx.config().local();
+        monitor.stateProperty().addListener((obs, o, n) -> renderStatus(status, statusText, n, local));
+        renderStatus(status, statusText, monitor.stateProperty().get(), local);
         status.setOnMouseClicked(e -> monitor.checkNow());
-        Tooltip.install(status, new Tooltip("Serveur : " + ctx.config().serverUrl() + "\nCliquer pour vérifier maintenant"));
+        Tooltip.install(status, new Tooltip(ctx.config().locationLabel() + "\nCliquer pour vérifier maintenant"));
 
         Button theme = Ui.iconButton(ctx.theme().darkProperty().get() ? "sun" : "moon", "Mode clair / sombre");
         theme.setOnAction(e -> toggleTheme());
@@ -428,16 +429,16 @@ public final class MainShell implements Navigator {
         ctx.theme().toggle();
     }
 
-    private static void renderStatus(HBox status, Label text, ConnectionMonitor.State state) {
+    private static void renderStatus(HBox status, Label text, ConnectionMonitor.State state, boolean local) {
         status.getStyleClass().removeAll("csme-status-online", "csme-status-offline", "csme-status-checking");
         switch (state) {
             case ONLINE -> {
                 status.getStyleClass().add("csme-status-online");
-                text.setText("En ligne");
+                text.setText(local ? "Sur cet ordinateur" : "En ligne");
             }
             case OFFLINE -> {
                 status.getStyleClass().add("csme-status-offline");
-                text.setText("Serveur injoignable");
+                text.setText(local ? "Service arrêté" : "Serveur injoignable");
             }
             default -> {
                 status.getStyleClass().add("csme-status-checking");

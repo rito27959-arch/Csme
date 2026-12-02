@@ -6,31 +6,60 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Properties;
 
 /**
- * Configuration du poste client. L'adresse du serveur est lue, dans l'ordre :
+ * Configuration du poste client.
+ *
+ * <p>Par défaut, CSME ERP fonctionne en <b>mode local</b> : le serveur et la base tournent dans l'application,
+ * sur cet ordinateur. Pour se connecter plutôt à un serveur partagé, on indique son adresse, lue dans l'ordre :</p>
  * <ol>
  *   <li>propriété système {@code -Dcsme.server.url=…}</li>
  *   <li>variable d'environnement {@code CSME_SERVER_URL}</li>
  *   <li>fichier {@code %APPDATA%\CSME ERP\config.properties} (clé {@code server.url})</li>
- *   <li>{@code http://localhost:8080} (développement)</li>
  * </ol>
- * HTTPS est exigé pour toute adresse autre que la machine locale.
+ * HTTPS est exigé pour toute adresse distante.
  */
-public record AppConfig(URI serverUrl, String version) {
+public record AppConfig(URI serverUrl, String version, boolean local) {
 
-    public static final String DEFAULT_URL = "http://localhost:8080";
-
-    public static AppConfig load() {
+    /** Serveur partagé configuré, s'il y en a un ; sinon l'application démarre en mode local. */
+    public static Optional<URI> configuredServer() {
         String url = firstNonBlank(
                 System.getProperty("csme.server.url"),
                 System.getenv("CSME_SERVER_URL"),
                 fromFile());
-        URI uri = URI.create(url == null ? DEFAULT_URL : url.strip().replaceAll("/+$", ""));
+        if (url == null) {
+            return Optional.empty();
+        }
+        URI uri = URI.create(url.strip().replaceAll("/+$", ""));
         requireSecure(uri);
+        return Optional.of(uri);
+    }
+
+    public static AppConfig remote(URI server) {
+        return new AppConfig(server, currentVersion(), false);
+    }
+
+    public static AppConfig local(URI server) {
+        return new AppConfig(server, currentVersion(), true);
+    }
+
+    /** Dossier des données locales (base, journaux) : %LOCALAPPDATA%\CSME ERP. */
+    public static Path localDataDirectory() {
+        String local = System.getenv("LOCALAPPDATA");
+        Path base = local != null ? Path.of(local) : Path.of(System.getProperty("user.home"), ".local", "share");
+        return base.resolve("CSME ERP");
+    }
+
+    /** Libellé de l'emplacement des données, pour l'interface. */
+    public String locationLabel() {
+        return local ? "Données sur cet ordinateur" : "Serveur : " + serverUrl;
+    }
+
+    private static String currentVersion() {
         String version = AppConfig.class.getPackage().getImplementationVersion();
-        return new AppConfig(uri, version == null ? "dev" : version);
+        return version == null ? "dev" : version;
     }
 
     static void requireSecure(URI uri) {

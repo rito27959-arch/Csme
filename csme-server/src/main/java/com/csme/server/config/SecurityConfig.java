@@ -46,7 +46,9 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, ApiRoutes.AUTH_LOGIN, ApiRoutes.AUTH_REFRESH, ApiRoutes.AUTH_LOGOUT).permitAll()
+                        .requestMatchers(HttpMethod.POST, ApiRoutes.AUTH_LOGIN, ApiRoutes.AUTH_REFRESH, ApiRoutes.AUTH_LOGOUT,
+                                ApiRoutes.SETUP).permitAll()
+                        .requestMatchers(HttpMethod.GET, ApiRoutes.SETUP_STATUS).permitAll()
                         .requestMatchers(ApiRoutes.HEALTH, ApiRoutes.HEALTH + "/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())

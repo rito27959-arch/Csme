@@ -81,8 +81,12 @@ public final class Session {
     private static void runOnFx(Runnable r) {
         if (Platform.isFxApplicationThread()) {
             r.run();
-        } else {
+            return;
+        }
+        try {
             Platform.runLater(r);
+        } catch (IllegalStateException toolkitNotStarted) {
+            r.run(); // utilisation sans interface (vérifications automatiques)
         }
     }
 }

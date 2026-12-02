@@ -26,6 +26,7 @@ spring:
     locations: classpath:db/migration
     placeholders:
       app_role: ${CSME_DB_APP_USER:csme_app}
+      app_role_password: ${CSME_DB_APP_PASSWORD:}
   jpa:
     open-in-view: false
     hibernate:
@@ -68,6 +69,9 @@ csme:
   bootstrap:
     super-admin-email: ${CSME_BOOTSTRAP_ADMIN_EMAIL:}
     super-admin-password: ${CSME_BOOTSTRAP_ADMIN_PASSWORD:}
+  setup:
+    # Premier lancement par l'interface : activé uniquement par le mode local de l'application de bureau.
+    enabled: ${CSME_SETUP_ENABLED:false}
   reporting:
     time-zone: ${CSME_REPORTING_TIME_ZONE:UTC}
 

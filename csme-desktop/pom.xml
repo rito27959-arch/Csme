@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.csme</groupId>
         <artifactId>csme-erp</artifactId>
-        <version>0.5.0</version>
+        <version>0.6.0</version>
     </parent>
 
     <artifactId>csme-desktop</artifactId>
@@ -25,6 +25,28 @@
 
         <!-- Les artefacts OpenJFX choisissent automatiquement la variante de la plateforme de build
              (win sur le runner Windows de la CI). -->
+        <!-- Mode local « tout-en-un » : le serveur et une base PostgreSQL tournent dans l'application. -->
+        <dependency>
+            <groupId>com.csme</groupId>
+            <artifactId>csme-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.zonky.test</groupId>
+            <artifactId>embedded-postgres</artifactId>
+            <version>${embedded-postgres.version}</version>
+            <exclusions>
+                <!-- Les binaires sont choisis par profil selon le système (voir plus bas). -->
+                <exclusion>
+                    <groupId>io.zonky.test.postgres</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
@@ -51,6 +73,31 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>pg-windows</id>
+            <activation><os><family>windows</family></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>io.zonky.test.postgres</groupId>
+                    <artifactId>embedded-postgres-binaries-windows-amd64</artifactId>
+                    <version>${embedded-postgres-binaries.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>pg-linux</id>
+            <activation><os><family>unix</family><name>Linux</name></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>io.zonky.test.postgres</groupId>
+                    <artifactId>embedded-postgres-binaries-linux-amd64</artifactId>
+                    <version>${embedded-postgres-binaries.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 
     <build>
         <finalName>csme-desktop</finalName>

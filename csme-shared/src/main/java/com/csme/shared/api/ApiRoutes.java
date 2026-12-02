@@ -12,6 +12,10 @@ public final class ApiRoutes {
     public static final String AUTH_ME = AUTH + "/me";
     public static final String AUTH_CHANGE_PASSWORD = AUTH + "/change-password";
 
+    /** Premier lancement d'une installation locale : création de l'entreprise et du premier compte. */
+    public static final String SETUP = BASE + "/setup";
+    public static final String SETUP_STATUS = SETUP + "/status";
+
     public static final String DASHBOARD_SUMMARY = BASE + "/dashboard/summary";
 
     public static final String PLATFORM = BASE + "/platform";

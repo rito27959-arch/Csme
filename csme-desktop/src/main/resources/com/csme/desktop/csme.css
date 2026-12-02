@@ -736,3 +736,109 @@
     -fx-background-color: linear-gradient(to top, #007AFF, #4DA3FF);
     -fx-background-radius: 6 6 2 2;
 }
+
+/* ------------------------------------------------------------------ démarrage et premier lancement */
+.csme-logo-hero {
+    -fx-min-width: 84px;
+    -fx-min-height: 84px;
+    -fx-max-width: 84px;
+    -fx-max-height: 84px;
+    -fx-background-radius: 22px;
+    -fx-effect: dropshadow(gaussian, rgba(10, 80, 255, 0.35), 28, 0.1, 0, 10);
+}
+
+.csme-logo-hero .label {
+    -fx-font-size: 40px;
+}
+
+.csme-setup {
+    -fx-background-color: -color-bg-default;
+}
+
+.csme-setup-card {
+    -fx-max-width: 520px;
+    -fx-spacing: 14;
+    -fx-alignment: top-center;
+}
+
+.csme-setup-title {
+    -fx-font-family: "Inter Display Bold";
+    -fx-font-size: 30px;
+    -fx-text-alignment: center;
+}
+
+.csme-setup-subtitle {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 14px;
+    -fx-text-alignment: center;
+}
+
+.csme-setup-footer {
+    -fx-padding: 18 32 22 32;
+    -fx-spacing: 10;
+    -fx-alignment: center;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.csme-page-dot {
+    -fx-min-width: 7px;
+    -fx-min-height: 7px;
+    -fx-max-width: 7px;
+    -fx-max-height: 7px;
+    -fx-background-radius: 50%;
+    -fx-background-color: -color-border-default;
+}
+
+.csme-page-dot-active {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-min-width: 20px;
+    -fx-max-width: 20px;
+    -fx-background-radius: 4px;
+}
+
+.csme-rule {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.csme-rule .label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.csme-rule-ok .label {
+    -fx-text-fill: -color-success-fg;
+}
+
+.csme-rule-dot {
+    -fx-min-width: 16px;
+    -fx-min-height: 16px;
+    -fx-max-width: 16px;
+    -fx-max-height: 16px;
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+    -fx-border-color: -color-border-default;
+    -fx-alignment: center;
+}
+
+.csme-rule-ok .csme-rule-dot {
+    -fx-background-color: -csme-green;
+    -fx-border-color: -csme-green;
+}
+
+.csme-rule-ok .csme-rule-dot .csme-icon {
+    -fx-stroke: white;
+    -fx-stroke-width: 3;
+}
+
+.csme-summary-row {
+    -fx-padding: 10 0 10 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.csme-summary-row .csme-summary-key {
+    -fx-text-fill: -color-fg-muted;
+    -fx-min-width: 150px;
+}

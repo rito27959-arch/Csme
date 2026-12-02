@@ -11,6 +11,7 @@ spring:
     clean-disabled: false
     placeholders:
       app_role: csme_app
+      app_role_password: csme_app_dev
 
 csme:
   security:

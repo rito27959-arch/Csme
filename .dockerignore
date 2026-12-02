@@ -1,0 +1,6 @@
+**/target
+dist
+.git
+.github
+csme-desktop/src
+*.md

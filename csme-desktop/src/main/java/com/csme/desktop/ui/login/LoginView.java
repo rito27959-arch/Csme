@@ -127,7 +127,7 @@ public final class LoginView {
         submitRow.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(submit, Priority.ALWAYS);
 
-        Label server = Ui.caption("Serveur : " + ctx.config().serverUrl() + "  ·  version " + ctx.config().version());
+        Label server = Ui.caption(ctx.config().locationLabel() + "  ·  version " + ctx.config().version());
 
         VBox formBox = new VBox(title, subtitle, Ui.errorBanner(vm.errorProperty()), form.node(), submitRow, server);
         formBox.getStyleClass().add("csme-login-form");

@@ -2,7 +2,7 @@
 
 ERP de gestion commerciale multi-entreprises : application de bureau Windows **JavaFX + AtlantaFX (thème Cupertino, inspiré de macOS)**, API centrale **Spring Boot**, base **PostgreSQL** avec isolation des entreprises garantie par la base elle-même.
 
-> Version 0.5.0 — phases 1 à 5 du cahier des charges : architecture, interface principale, authentification, entreprises / agences / départements, utilisateurs, rôles et permissions.
+> Version 0.6.0 — application de bureau « tout-en-un » : serveur et base de données intégrés, assistant de premier lancement, phases 1 à 5 du cahier des charges.
 
 ---
 
@@ -51,6 +51,25 @@ La portée « système » (contournement RLS) n'est accessible que par `SystemTr
 - Client : HTTPS obligatoire hors poste local, jetons en mémoire uniquement.
 
 ---
+
+## Installation sur un poste Windows (mode local « tout-en-un »)
+
+1. Téléchargez l'installateur `CSME-ERP-installateur.msi` (ou la version portable `.zip`) depuis la page *Releases* du dépôt.
+2. Lancez **CSME ERP**. Au premier démarrage, l'application crée sa base de données sur cet ordinateur (quelques secondes).
+3. L'**assistant de bienvenue** demande le nom de votre entreprise, sa devise et son pays, puis votre nom, votre adresse électronique et votre mot de passe : vous devenez le directeur général, avec tous les droits, et la session s'ouvre.
+4. Aux lancements suivants, connectez-vous avec cette adresse et ce mot de passe.
+
+Rien d'autre à installer : Java, le serveur et PostgreSQL sont inclus. Les données sont dans `%LOCALAPPDATA%\CSME ERP` :
+
+| Élément | Emplacement |
+|---|---|
+| Base de données | `database\` |
+| Journaux | `logs\csme-server.log` |
+| Secrets de l'installation (mots de passe de la base, clé des sessions) | `secrets.properties` — ne pas supprimer ni partager |
+
+La base n'écoute que sur cet ordinateur et exige un mot de passe ; le serveur applique la même isolation par entreprise (Row Level Security) qu'en hébergement. Pour **sauvegarder**, fermez l'application et copiez le dossier `CSME ERP` entier.
+
+Pour utiliser plutôt un serveur partagé, indiquez son adresse dans `%APPDATA%\CSME ERP\config.properties` (`server.url=https://…`) : l'application s'y connecte alors au lieu de démarrer son serveur local.
 
 ## Interface
 

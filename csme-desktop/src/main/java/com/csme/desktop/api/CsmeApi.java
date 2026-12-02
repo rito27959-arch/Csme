@@ -13,6 +13,8 @@ import com.csme.shared.dto.CompanyDtos.CompanyDto;
 import com.csme.shared.dto.CompanyDtos.CompanyProfileDto;
 import com.csme.shared.dto.CompanyDtos.UpdateCompanyProfileRequest;
 import com.csme.shared.dto.DepartmentDtos.DepartmentDto;
+import com.csme.shared.dto.SetupDtos.SetupRequest;
+import com.csme.shared.dto.SetupDtos.SetupStatus;
 import com.csme.shared.dto.DepartmentDtos.SaveDepartmentRequest;
 import com.csme.shared.dto.CompanyDtos.CreateCompanyRequest;
 import com.csme.shared.dto.CompanyDtos.SetActiveRequest;
@@ -41,6 +43,15 @@ public final class CsmeApi {
 
     public ApiClient client() {
         return client;
+    }
+
+    // Premier lancement --------------------------------------------------------------
+    public SetupStatus setupStatus() {
+        return client.getAnonymous(ApiRoutes.SETUP_STATUS, new TypeReference<>() { });
+    }
+
+    public TokenResponse setup(SetupRequest request) {
+        return client.postAnonymous(ApiRoutes.SETUP, request, new TypeReference<>() { });
     }
 
     // Authentification ---------------------------------------------------------------

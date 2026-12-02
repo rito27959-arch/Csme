@@ -50,6 +50,10 @@ jobs:
         run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f database/init/01-roles.sql
       - name: Compiler et tester (unitaires + intégration)
         run: mvn -B -ntp verify
+      - name: Mode local de bout en bout (Linux)
+        run: >
+          java -cp "csme-desktop/target/app/csme-desktop.jar:csme-desktop/target/app/lib/*"
+          com.csme.desktop.local.LocalServerCheck "$RUNNER_TEMP/csme-local-check"
       - name: Détail des échecs
         if: failure()
         run: |
@@ -69,7 +73,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: csme-server
-          path: csme-server/target/csme-server.jar
+          path: csme-server/target/csme-server-exec.jar
 
   windows:
     name: Application Windows
@@ -87,11 +91,18 @@ jobs:
       - name: Compiler le client (tests unitaires inclus)
         shell: pwsh
         run: mvn -B -ntp -pl csme-desktop -am package
+      - name: Mode local de bout en bout (Windows)
+        shell: pwsh
+        run: java -cp "csme-desktop/target/app/csme-desktop.jar;csme-desktop/target/app/lib/*" com.csme.desktop.local.LocalServerCheck "$env:RUNNER_TEMP\csme local check"
+      - name: Journaux du mode local
+        if: failure()
+        shell: pwsh
+        run: Get-ChildItem -Recurse "$env:RUNNER_TEMP\csme local check\logs" -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Tail 120 }
       - name: Version
         id: version
         shell: pwsh
         run: |
-          $v = "0.5.0"
+          $v = "0.6.0"
           if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart("v") }
           "value=$v" >> $env:GITHUB_OUTPUT
       - name: Image applicative (sans installation)
@@ -158,4 +169,4 @@ jobs:
         with:
           files: |
             artifacts/csme-erp-windows/*
-            artifacts/csme-server/csme-server.jar
+            artifacts/csme-server/csme-server-exec.jar
