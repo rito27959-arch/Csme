@@ -11,12 +11,19 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclEntryFlag;
+import java.nio.file.attribute.AclEntryPermission;
+import java.nio.file.attribute.AclEntryType;
+import java.nio.file.attribute.AclFileAttributeView;
+import java.nio.file.attribute.UserPrincipal;
 import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Properties;
 import java.util.function.Consumer;
@@ -78,6 +85,7 @@ public final class LocalServer implements AutoCloseable {
                 // Premier lancement, ou premier lancement interrompu avant la sécurisation : base vierge.
                 progress.accept("Création de votre base de données…");
                 deleteRecursively(data);
+                prepareDataDirectory(data);
                 initialise(data, binaries, dbPort, secrets);
             }
             Files.writeString(ready, java.time.Instant.now().toString());
@@ -200,6 +208,30 @@ public final class LocalServer implements AutoCloseable {
                 "--logging.level.root=WARN",
                 "--logging.level.com.csme=INFO"));
         return args.toArray(String[]::new);
+    }
+
+    /**
+     * Sous Windows, lancé depuis un compte administrateur, initdb abandonne ses privilèges : il ne peut alors plus
+     * modifier un dossier créé avec les droits d'administrateur. On accorde donc explicitement le contrôle total du
+     * dossier à l'utilisateur courant (sans effet sur les systèmes qui ne gèrent pas les ACL Windows).
+     */
+    private static void prepareDataDirectory(Path data) throws IOException {
+        Files.createDirectories(data);
+        AclFileAttributeView view = Files.getFileAttributeView(data, AclFileAttributeView.class);
+        if (view == null) {
+            return;
+        }
+        UserPrincipal user = data.getFileSystem().getUserPrincipalLookupService()
+                .lookupPrincipalByName(System.getProperty("user.name"));
+        AclEntry fullControl = AclEntry.newBuilder()
+                .setType(AclEntryType.ALLOW)
+                .setPrincipal(user)
+                .setPermissions(EnumSet.allOf(AclEntryPermission.class))
+                .setFlags(AclEntryFlag.FILE_INHERIT, AclEntryFlag.DIRECTORY_INHERIT)
+                .build();
+        List<AclEntry> acl = new ArrayList<>(view.getAcl());
+        acl.addFirst(fullControl);
+        view.setAcl(acl);
     }
 
     private static void deleteRecursively(Path dir) throws IOException {
