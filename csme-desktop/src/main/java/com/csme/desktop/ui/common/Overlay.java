@@ -41,6 +41,11 @@ public final class Overlay {
         root.getChildren().addAll(modal, banners);
     }
 
+    /** Fenêtre propriétaire (pour les boîtes de dialogue système : impression, enregistrement de fichier). */
+    public javafx.stage.Window window() {
+        return root.getScene() == null ? null : root.getScene().getWindow();
+    }
+
     public boolean isOpen() {
         return modal.isDisplay();
     }

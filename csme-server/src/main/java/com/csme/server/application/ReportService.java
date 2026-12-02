@@ -25,7 +25,7 @@ public class ReportService {
             Rows.money(rs, "amount"), Rows.money(rs, "qty"));
 
     /** Factures de vente validées (hors annulées), nettes des avoirs. */
-    private static final String INVOICES = """
+    private static final String INVOICES = " " + """
             trade_documents d where d.company_id = :company and d.side = 'SALE' and d.kind = 'INVOICE'
               and d.status in ('VALIDATED', 'PARTIAL', 'PAID') and d.issue_date between :from and :to""";
 

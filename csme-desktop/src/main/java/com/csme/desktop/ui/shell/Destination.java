@@ -15,12 +15,12 @@ public enum Destination {
     // Entreprise
     DASHBOARD("Tableau de bord", "dashboard", ErpModule.DASHBOARD, true, "blue", null),
 
-    SALES("Ventes", "receipt", ErpModule.SALES, false, "green", "Commerce"),
+    SALES("Ventes", "receipt", ErpModule.SALES, true, "green", "Commerce"),
     CUSTOMERS("Clients", "person", ErpModule.CUSTOMERS, true, "pink", "Commerce"),
     CASH("Caisse", "cash", ErpModule.CASH, false, "mint", "Commerce"),
     MARKETING("Marketing", "megaphone", ErpModule.MARKETING, false, "orange", "Commerce"),
 
-    PURCHASES("Achats", "cart", ErpModule.PURCHASES, false, "purple", "Approvisionnement"),
+    PURCHASES("Achats", "cart", ErpModule.PURCHASES, true, "purple", "Approvisionnement"),
     SUPPLIERS("Fournisseurs", "truck", ErpModule.SUPPLIERS, true, "brown", "Approvisionnement"),
     PRODUCTS("Produits", "tag", ErpModule.PRODUCTS, true, "orange", "Approvisionnement"),
     STOCK("Stocks", "box", ErpModule.STOCK, true, "teal", "Approvisionnement"),

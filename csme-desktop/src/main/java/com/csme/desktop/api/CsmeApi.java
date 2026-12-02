@@ -43,6 +43,11 @@ import com.csme.shared.dto.StockDtos.StockOperationRequest;
 import com.csme.shared.dto.StockDtos.StockOverview;
 import com.csme.shared.dto.StockDtos.TransferRequest;
 import com.csme.shared.dto.StockDtos.WarehouseDto;
+import com.csme.shared.dto.CashDtos;
+import com.csme.shared.dto.FinanceDtos;
+import com.csme.shared.dto.HrDtos;
+import com.csme.shared.dto.OperationsDtos;
+import com.csme.shared.dto.TradeDtos;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -321,5 +326,347 @@ public final class CsmeApi {
 
     public InventoryResult stockInventory(InventoryRequest request) {
         return client.post(ApiRoutes.STOCK_INVENTORIES, request, new TypeReference<>() { });
+    }
+
+    // Documents commerciaux (ventes : ApiRoutes.SALES_DOCUMENTS ; achats : ApiRoutes.PURCHASE_DOCUMENTS) ------------
+    public List<TradeDtos.DocumentSummary> documents(String base, String kind) {
+        return client.get(base + (kind == null ? "" : "?kind=" + kind), new TypeReference<>() { });
+    }
+
+    public List<TradeDtos.DocumentSummary> documentsOf(String base, String partnerParam, UUID partnerId) {
+        return client.get(base + "?" + partnerParam + "=" + partnerId, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto document(String base, UUID id) {
+        return client.get(base + "/" + id, new TypeReference<>() { });
+    }
+
+    public TradeDtos.TradeOverview tradeOverview(String route) {
+        return client.get(route, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto createDocument(String base, TradeDtos.SaveDocumentRequest request) {
+        return client.post(base, request, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto updateDocument(String base, UUID id, TradeDtos.SaveDocumentRequest request) {
+        return client.put(base + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto validateDocument(String base, UUID id) {
+        return client.post(base + "/" + id + "/validate", null, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto convertDocument(String base, UUID id, String targetKind) {
+        return client.post(base + "/" + id + "/convert", new TradeDtos.ConvertRequest(targetKind), new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto cancelDocument(String base, UUID id, String reason) {
+        return client.post(base + "/" + id + "/cancel", new TradeDtos.CancelRequest(reason), new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto payDocument(String base, UUID id, TradeDtos.PaymentRequest request) {
+        return client.post(base + "/" + id + "/payments", request, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto returnDocument(String base, UUID id, TradeDtos.ReturnRequest request) {
+        return client.post(base + "/" + id + "/returns", request, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto receiveOrder(UUID id, TradeDtos.ReceiveRequest request) {
+        return client.post(ApiRoutes.PURCHASE_DOCUMENTS + "/" + id + "/receipts", request, new TypeReference<>() { });
+    }
+
+    public TradeDtos.DocumentDto checkout(TradeDtos.SaveDocumentRequest document, TradeDtos.PaymentRequest payment) {
+        java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("document", document);
+        body.put("payment", payment);
+        return client.post(ApiRoutes.SALES_CHECKOUT, body, new TypeReference<>() { });
+    }
+
+    public List<TradeDtos.SalespersonDto> salespeople() {
+        return client.get(ApiRoutes.SALESPEOPLE, new TypeReference<>() { });
+    }
+
+    public List<TradeDtos.SalesTargetDto> salesTargets(java.time.LocalDate month) {
+        return client.get(ApiRoutes.SALES_TARGETS + "?month=" + month, new TypeReference<>() { });
+    }
+
+    public List<TradeDtos.SalesTargetDto> saveSalesTarget(TradeDtos.SaveSalesTargetRequest request) {
+        return client.post(ApiRoutes.SALES_TARGETS, request, new TypeReference<>() { });
+    }
+
+    public List<TradeDtos.PaymentMethodDto> paymentMethods() {
+        return client.get(ApiRoutes.PAYMENT_METHODS, new TypeReference<>() { });
+    }
+
+    public TradeDtos.PaymentMethodDto createPaymentMethod(String name, String kind) {
+        return client.post(ApiRoutes.PAYMENT_METHODS, new TradeDtos.SavePaymentMethodRequest(name, kind), new TypeReference<>() { });
+    }
+
+    public TradeDtos.PaymentMethodDto setPaymentMethodActive(UUID id, boolean active) {
+        return client.patch(ApiRoutes.PAYMENT_METHODS + "/" + id + "/active", new SetActiveRequest(active), new TypeReference<>() { });
+    }
+
+    // Caisse et banque -------------------------------------------------------------------
+    public List<CashDtos.CashRegisterDto> cashRegisters() {
+        return client.get(ApiRoutes.CASH_REGISTERS, new TypeReference<>() { });
+    }
+
+    public CashDtos.CashRegisterDto createCashRegister(CashDtos.SaveCashRegisterRequest request) {
+        return client.post(ApiRoutes.CASH_REGISTERS, request, new TypeReference<>() { });
+    }
+
+    public CashDtos.CashSessionDto openCash(UUID registerId, java.math.BigDecimal openingFloat) {
+        return client.post(ApiRoutes.CASH_REGISTERS + "/" + registerId + "/open", new CashDtos.OpenSessionRequest(openingFloat),
+                new TypeReference<>() { });
+    }
+
+    public CashDtos.CashOperationDto cashOperation(UUID registerId, CashDtos.CashOperationRequest request) {
+        return client.post(ApiRoutes.CASH_REGISTERS + "/" + registerId + "/operations", request, new TypeReference<>() { });
+    }
+
+    public List<CashDtos.CashSessionDto> cashSessions(UUID registerId) {
+        return client.get(ApiRoutes.CASH_SESSIONS + (registerId == null ? "" : "?registerId=" + registerId), new TypeReference<>() { });
+    }
+
+    public CashDtos.CashSessionDto cashSession(UUID id) {
+        return client.get(ApiRoutes.CASH_SESSIONS + "/" + id, new TypeReference<>() { });
+    }
+
+    public List<CashDtos.CashOperationDto> cashOperations(UUID sessionId) {
+        return client.get(ApiRoutes.CASH_SESSIONS + "/" + sessionId + "/operations", new TypeReference<>() { });
+    }
+
+    public CashDtos.CashSessionDto closeCash(UUID sessionId, CashDtos.CloseSessionRequest request) {
+        return client.post(ApiRoutes.CASH_SESSIONS + "/" + sessionId + "/close", request, new TypeReference<>() { });
+    }
+
+    public List<CashDtos.BankAccountDto> bankAccounts() {
+        return client.get(ApiRoutes.BANK_ACCOUNTS, new TypeReference<>() { });
+    }
+
+    public CashDtos.BankAccountDto createBankAccount(CashDtos.SaveBankAccountRequest request) {
+        return client.post(ApiRoutes.BANK_ACCOUNTS, request, new TypeReference<>() { });
+    }
+
+    public List<CashDtos.BankTransactionDto> bankTransactions(UUID accountId) {
+        return client.get(ApiRoutes.BANK_ACCOUNTS + "/" + accountId + "/transactions", new TypeReference<>() { });
+    }
+
+    public CashDtos.BankTransactionDto addBankTransaction(UUID accountId, CashDtos.BankTransactionRequest request) {
+        return client.post(ApiRoutes.BANK_ACCOUNTS + "/" + accountId + "/transactions", request, new TypeReference<>() { });
+    }
+
+    public CashDtos.BankAccountDto reconcile(UUID accountId, List<UUID> ids) {
+        return client.post(ApiRoutes.BANK_ACCOUNTS + "/" + accountId + "/reconcile", new CashDtos.ReconcileRequest(ids),
+                new TypeReference<>() { });
+    }
+
+    // Comptabilité et finances ---------------------------------------------------------------
+    public List<FinanceDtos.AccountDto> accounts() {
+        return client.get(ApiRoutes.ACCOUNTS, new TypeReference<>() { });
+    }
+
+    public FinanceDtos.AccountDto createAccount(FinanceDtos.SaveAccountRequest request) {
+        return client.post(ApiRoutes.ACCOUNTS, request, new TypeReference<>() { });
+    }
+
+    public PageResponse<FinanceDtos.EntryDto> entries(String journal, String query, int page, int size) {
+        StringBuilder q = new StringBuilder("?page=" + page + "&size=" + size);
+        if (journal != null) {
+            q.append("&journal=").append(journal);
+        }
+        if (query != null && !query.isBlank()) {
+            q.append("&q=").append(URLEncoder.encode(query.strip(), StandardCharsets.UTF_8));
+        }
+        return client.get(ApiRoutes.ENTRIES + q, new TypeReference<>() { });
+    }
+
+    public FinanceDtos.EntryDto manualEntry(FinanceDtos.ManualEntryRequest request) {
+        return client.post(ApiRoutes.ENTRIES, request, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.LedgerLine> ledger(String account, java.time.LocalDate from, java.time.LocalDate to) {
+        return client.get(ApiRoutes.LEDGER + "?account=" + account + (from == null ? "" : "&from=" + from)
+                + (to == null ? "" : "&to=" + to), new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.TrialBalanceLine> trialBalance(java.time.LocalDate from, java.time.LocalDate to) {
+        return client.get(ApiRoutes.TRIAL_BALANCE + "?" + (from == null ? "" : "from=" + from + "&") + (to == null ? "" : "to=" + to),
+                new TypeReference<>() { });
+    }
+
+    public FinanceDtos.Statements statements(java.time.LocalDate from, java.time.LocalDate to) {
+        return client.get(ApiRoutes.STATEMENTS + "?from=" + from + "&to=" + to, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.PeriodDto> periods(int year) {
+        return client.get(ApiRoutes.PERIODS + "?year=" + year, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.PeriodDto> closePeriod(java.time.LocalDate period) {
+        return client.post(ApiRoutes.PERIODS + "/close", java.util.Map.of("period", period), new TypeReference<>() { });
+    }
+
+    public FinanceDtos.FinanceOverview financeOverview() {
+        return client.get(ApiRoutes.FINANCE_OVERVIEW, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.ExpenseDto> expenses() {
+        return client.get(ApiRoutes.EXPENSES, new TypeReference<>() { });
+    }
+
+    public FinanceDtos.ExpenseDto recordExpense(FinanceDtos.ExpenseRequest request) {
+        return client.post(ApiRoutes.EXPENSES, request, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.ExpenseCategory> expenseCategories() {
+        return client.get(ApiRoutes.EXPENSE_CATEGORIES, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.BudgetDto> budgets(int year) {
+        return client.get(ApiRoutes.BUDGETS + "?year=" + year, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.BudgetDto> saveBudget(FinanceDtos.SaveBudgetRequest request) {
+        return client.post(ApiRoutes.BUDGETS, request, new TypeReference<>() { });
+    }
+
+    public List<FinanceDtos.AgingLine> aging(String side) {
+        return client.get(ApiRoutes.AGING + "?side=" + side, new TypeReference<>() { });
+    }
+
+    // Ressources humaines ------------------------------------------------------------------
+    public HrDtos.HrOverview hrOverview() {
+        return client.get(ApiRoutes.HR_OVERVIEW, new TypeReference<>() { });
+    }
+
+    public List<HrDtos.EmployeeDto> employees() {
+        return client.get(ApiRoutes.EMPLOYEES, new TypeReference<>() { });
+    }
+
+    public HrDtos.EmployeeDto createEmployee(HrDtos.SaveEmployeeRequest request) {
+        return client.post(ApiRoutes.EMPLOYEES, request, new TypeReference<>() { });
+    }
+
+    public HrDtos.EmployeeDto updateEmployee(UUID id, HrDtos.SaveEmployeeRequest request) {
+        return client.put(ApiRoutes.EMPLOYEES + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public HrDtos.EmployeeDto setEmployeeStatus(UUID id, String status, java.time.LocalDate exitDate) {
+        return client.patch(ApiRoutes.EMPLOYEES + "/" + id + "/status", new HrDtos.EmployeeStatusRequest(status, exitDate),
+                new TypeReference<>() { });
+    }
+
+    public List<HrDtos.LeaveDto> leaves() {
+        return client.get(ApiRoutes.LEAVES, new TypeReference<>() { });
+    }
+
+    public HrDtos.LeaveDto requestLeave(HrDtos.LeaveRequest request) {
+        return client.post(ApiRoutes.LEAVES, request, new TypeReference<>() { });
+    }
+
+    public HrDtos.LeaveDto decideLeave(UUID id, boolean approved, String note) {
+        return client.post(ApiRoutes.LEAVES + "/" + id + "/decision", new HrDtos.LeaveDecision(approved, note), new TypeReference<>() { });
+    }
+
+    public HrDtos.PayrollSettingsDto payrollSettings() {
+        return client.get(ApiRoutes.PAYROLL_SETTINGS, new TypeReference<>() { });
+    }
+
+    public HrDtos.PayrollSettingsDto savePayrollSettings(HrDtos.PayrollSettingsDto request) {
+        return client.put(ApiRoutes.PAYROLL_SETTINGS, request, new TypeReference<>() { });
+    }
+
+    public List<HrDtos.PayrollRunDto> payrollRuns() {
+        return client.get(ApiRoutes.PAYROLL, new TypeReference<>() { });
+    }
+
+    public HrDtos.PayrollRunDto payrollRun(UUID id) {
+        return client.get(ApiRoutes.PAYROLL + "/" + id, new TypeReference<>() { });
+    }
+
+    public HrDtos.PayrollRunDto generatePayroll(java.time.LocalDate period) {
+        return client.post(ApiRoutes.PAYROLL, java.util.Map.of("period", period), new TypeReference<>() { });
+    }
+
+    public HrDtos.PayrollRunDto adjustPayslip(UUID runId, UUID payslipId, HrDtos.PayslipAdjustment request) {
+        return client.put(ApiRoutes.PAYROLL + "/" + runId + "/payslips/" + payslipId, request, new TypeReference<>() { });
+    }
+
+    public HrDtos.PayrollRunDto validatePayroll(UUID runId) {
+        return client.post(ApiRoutes.PAYROLL + "/" + runId + "/validate", null, new TypeReference<>() { });
+    }
+
+    // Patrimoine, CRM, marketing, tâches, rapports ----------------------------------------------
+    public List<OperationsDtos.AssetDto> assets() {
+        return client.get(ApiRoutes.ASSETS, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.AssetDto saveAsset(UUID id, OperationsDtos.SaveAssetRequest request) {
+        return id == null ? client.post(ApiRoutes.ASSETS, request, new TypeReference<>() { })
+                : client.put(ApiRoutes.ASSETS + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.AssetDto setAssetStatus(UUID id, String status) {
+        return client.patch(ApiRoutes.ASSETS + "/" + id + "/status", new OperationsDtos.AssetStatusRequest(status, null),
+                new TypeReference<>() { });
+    }
+
+    public List<OperationsDtos.AssetEventDto> assetEvents(UUID id) {
+        return client.get(ApiRoutes.ASSETS + "/" + id + "/events", new TypeReference<>() { });
+    }
+
+    public List<OperationsDtos.AssetEventDto> addAssetEvent(UUID id, OperationsDtos.AssetEventRequest request) {
+        return client.post(ApiRoutes.ASSETS + "/" + id + "/events", request, new TypeReference<>() { });
+    }
+
+    public List<OperationsDtos.OpportunityDto> opportunities() {
+        return client.get(ApiRoutes.OPPORTUNITIES, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.OpportunityDto saveOpportunity(UUID id, OperationsDtos.SaveOpportunityRequest request) {
+        return id == null ? client.post(ApiRoutes.OPPORTUNITIES, request, new TypeReference<>() { })
+                : client.put(ApiRoutes.OPPORTUNITIES + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.OpportunityDto moveOpportunity(UUID id, String stage, String lostReason) {
+        return client.patch(ApiRoutes.OPPORTUNITIES + "/" + id + "/stage", new OperationsDtos.StageRequest(stage, lostReason),
+                new TypeReference<>() { });
+    }
+
+    public List<OperationsDtos.CampaignDto> campaigns() {
+        return client.get(ApiRoutes.CAMPAIGNS, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.CampaignDto saveCampaign(UUID id, OperationsDtos.SaveCampaignRequest request) {
+        return id == null ? client.post(ApiRoutes.CAMPAIGNS, request, new TypeReference<>() { })
+                : client.put(ApiRoutes.CAMPAIGNS + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public List<OperationsDtos.TaskDto> tasks() {
+        return client.get(ApiRoutes.TASKS, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.TaskDto saveTask(UUID id, OperationsDtos.SaveTaskRequest request) {
+        return id == null ? client.post(ApiRoutes.TASKS, request, new TypeReference<>() { })
+                : client.put(ApiRoutes.TASKS + "/" + id, request, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.TaskDto moveTask(UUID id, String status) {
+        return client.patch(ApiRoutes.TASKS + "/" + id + "/status", new OperationsDtos.TaskStatusRequest(status), new TypeReference<>() { });
+    }
+
+    public void deleteTask(UUID id) {
+        client.delete(ApiRoutes.TASKS + "/" + id);
+    }
+
+    public OperationsDtos.SalesReport salesReport(java.time.LocalDate from, java.time.LocalDate to) {
+        return client.get(ApiRoutes.REPORTS_SALES + "?from=" + from + "&to=" + to, new TypeReference<>() { });
+    }
+
+    public OperationsDtos.BusinessSummary businessSummary() {
+        return client.get(ApiRoutes.BUSINESS_SUMMARY, new TypeReference<>() { });
     }
 }
