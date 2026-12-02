@@ -55,7 +55,105 @@ public final class CompanyDashboardPage extends ViewModel implements Page {
 
     @Override
     public void onShow() {
-        execute(() -> ctx.api().companySummary(), this::render);
+        execute(() -> new Object[] {ctx.api().companySummary(), businessOrNull()}, data -> {
+            render((CompanySummary) data[0]);
+            if (data[1] != null) {
+                renderBusiness((com.csme.shared.dto.OperationsDtos.BusinessSummary) data[1]);
+            }
+        });
+    }
+
+    private com.csme.shared.dto.OperationsDtos.BusinessSummary businessOrNull() {
+        try {
+            return ctx.api().businessSummary();
+        } catch (RuntimeException e) {
+            return null; // serveur plus ancien : le tableau de bord reste utilisable
+        }
+    }
+
+    /** Indicateurs métier : ventes, encaissements, créances, stock, alertes, évolution sur 14 jours. */
+    private void renderBusiness(com.csme.shared.dto.OperationsDtos.BusinessSummary b) {
+        List<String> alerts = new ArrayList<>();
+        if (b.outOfStock() > 0) {
+            alerts.add(b.outOfStock() + " produit(s) en rupture");
+        }
+        if (b.lowStock() > 0) {
+            alerts.add(b.lowStock() + " sous le seuil d'alerte");
+        }
+        if (b.overdueReceivables().signum() > 0) {
+            alerts.add(com.csme.desktop.ui.common.Formats.money(b.overdueReceivables()) + " de factures en retard");
+        }
+        if (b.pendingLeaves() > 0) {
+            alerts.add(b.pendingLeaves() + " demande(s) de congé à traiter");
+        }
+        int index = 0;
+        if (!alerts.isEmpty()) {
+            Destination target = b.outOfStock() + b.lowStock() > 0 ? Destination.PRODUCTS : b.overdueReceivables().signum() > 0
+                    ? Destination.FINANCE : Destination.HR;
+            body.getChildren().add(index++, DashboardWidgets.alert("À traiter : " + String.join(" · ", alerts),
+                    nav.canGo(target) ? () -> nav.go(target) : null));
+        }
+        com.csme.desktop.ui.common.Kit.Stat revenue = stat("Chiffre d'affaires du mois", "chart", "green", Destination.SALES);
+        java.math.BigDecimal last = b.revenueLastMonth();
+        revenue.set(com.csme.desktop.ui.common.Formats.money(b.revenueThisMonth()));
+        if (last.signum() > 0) {
+            java.math.BigDecimal delta = b.revenueThisMonth().subtract(last).multiply(java.math.BigDecimal.valueOf(100))
+                    .divide(last, 0, java.math.RoundingMode.HALF_UP);
+            revenue.note((delta.signum() >= 0 ? "▲ +" : "▼ ") + delta.toPlainString() + " % sur le mois dernier",
+                    delta.signum() >= 0 ? "success" : "danger");
+        } else {
+            revenue.note("Hors taxes, net des avoirs", null);
+        }
+        com.csme.desktop.ui.common.Kit.Stat collected = stat("Encaissé aujourd'hui", "cash", "mint", Destination.CASH)
+                .set(com.csme.desktop.ui.common.Formats.money(b.collectedToday()))
+                .note(b.openCashSessions() + " caisse(s) ouverte(s)", null);
+        com.csme.desktop.ui.common.Kit.Stat receivable = stat("Créances clients", "receipt", "orange", Destination.FINANCE)
+                .set(com.csme.desktop.ui.common.Formats.money(b.receivables()))
+                .note(b.overdueReceivables().signum() == 0 ? "Aucun retard" : com.csme.desktop.ui.common.Formats.money(b.overdueReceivables())
+                        + " en retard", b.overdueReceivables().signum() == 0 ? "success" : "danger");
+        com.csme.desktop.ui.common.Kit.Stat stockValue = stat("Valeur du stock", "box", "teal", Destination.STOCK)
+                .set(com.csme.desktop.ui.common.Formats.money(b.stockValue()))
+                .note(b.lowStock() + b.outOfStock() == 0 ? "Aucune alerte" : (b.lowStock() + b.outOfStock()) + " alerte(s)",
+                        b.lowStock() + b.outOfStock() == 0 ? "success" : "warning");
+        body.getChildren().add(index++, com.csme.desktop.ui.common.Kit.stats(revenue, collected, receivable, stockValue));
+
+        javafx.scene.chart.BarChart<String, Number> chart = new javafx.scene.chart.BarChart<>(new javafx.scene.chart.CategoryAxis(),
+                new javafx.scene.chart.NumberAxis());
+        chart.setLegendVisible(false);
+        chart.setAnimated(false);
+        chart.setPrefHeight(220);
+        javafx.scene.chart.XYChart.Series<String, Number> series = new javafx.scene.chart.XYChart.Series<>();
+        for (var d : b.revenueByDay()) {
+            series.getData().add(new javafx.scene.chart.XYChart.Data<>(d.label(), d.amount()));
+        }
+        chart.getData().add(series);
+        javafx.scene.layout.VBox sales = Ui.card(Ui.sectionTitle("Ventes des 14 derniers jours"), chart);
+        javafx.scene.layout.VBox top = Ui.card(Ui.sectionTitle("Meilleures ventes du mois"));
+        if (b.topProducts().isEmpty()) {
+            top.getChildren().add(Ui.caption("Aucune vente ce mois-ci."));
+        }
+        int rank = 1;
+        for (var p : b.topProducts()) {
+            javafx.scene.control.Label n = new javafx.scene.control.Label(rank++ + ".  " + p.label());
+            javafx.scene.control.Label a = new javafx.scene.control.Label(com.csme.desktop.ui.common.Formats.money(p.amount()));
+            a.getStyleClass().add("csme-semibold");
+            HBox line = new HBox(8, n, Ui.spacer(), Ui.caption(com.csme.desktop.ui.common.Formats.qty(p.quantity()) + " u."), a);
+            top.getChildren().add(line);
+        }
+        top.setMinWidth(320);
+        top.setPrefWidth(360);
+        HBox row = new HBox(18, sales, top);
+        HBox.setHgrow(sales, Priority.ALWAYS);
+        body.getChildren().add(index, row);
+    }
+
+    private com.csme.desktop.ui.common.Kit.Stat stat(String label, String icon, String tint, Destination d) {
+        com.csme.desktop.ui.common.Kit.Stat st = new com.csme.desktop.ui.common.Kit.Stat(label, icon, tint);
+        if (nav.canGo(d)) {
+            st.node().setOnMouseClicked(e -> nav.go(d));
+            st.node().setStyle("-fx-cursor: hand;");
+        }
+        return st;
     }
 
     private void render(CompanySummary s) {
@@ -88,10 +186,16 @@ public final class CompanyDashboardPage extends ViewModel implements Page {
                         link(Destination.AUDIT)))));
 
         List<Region> quick = new ArrayList<>();
+        addQuick(quick, "Nouvelle facture", "receipt", "green", Destination.SALES, ErpModule.SALES);
+        addQuick(quick, "Vente comptoir", "cash", "mint", Destination.CASH, ErpModule.CASH);
+        addQuick(quick, "Nouveau produit", "tag", "orange", Destination.PRODUCTS, ErpModule.PRODUCTS);
+        addQuick(quick, "Nouveau client", "person-plus", "pink", Destination.CUSTOMERS, ErpModule.CUSTOMERS);
+        addQuick(quick, "Nouvelle dépense", "wallet", "teal", Destination.FINANCE, ErpModule.FINANCE);
+        addQuick(quick, "Bon de commande", "cart", "purple", Destination.PURCHASES, ErpModule.PURCHASES);
         addQuick(quick, "Nouvel utilisateur", "plus", "indigo", Destination.USERS, ErpModule.USERS);
-        addQuick(quick, "Nouvelle agence", "plus", "red", Destination.AGENCIES, ErpModule.AGENCIES);
-        addQuick(quick, "Nouveau département", "plus", "orange", Destination.DEPARTMENTS, ErpModule.DEPARTMENTS);
-        addQuick(quick, "Nouveau rôle", "plus", "yellow", Destination.ROLES, ErpModule.ROLES);
+        while (quick.size() > 6) {
+            quick.removeLast();
+        }
         if (!quick.isEmpty()) {
             body.getChildren().addAll(Ui.sectionTitle("Actions rapides"), DashboardWidgets.equalRow(12, quick));
         }

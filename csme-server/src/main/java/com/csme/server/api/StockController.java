@@ -64,6 +64,18 @@ public class StockController {
     }
 
     @RequiresPermission(module = ErpModule.STOCK, action = Action.VIEW)
+    @GetMapping(ApiRoutes.STOCK_POLICY)
+    public com.csme.shared.dto.StockDtos.StockPolicy policy() {
+        return new com.csme.shared.dto.StockDtos.StockPolicy(stock.negativeStockAllowed());
+    }
+
+    @RequiresPermission(module = ErpModule.SETTINGS, action = Action.UPDATE)
+    @org.springframework.web.bind.annotation.PutMapping(ApiRoutes.STOCK_POLICY)
+    public com.csme.shared.dto.StockDtos.StockPolicy setPolicy(@RequestBody com.csme.shared.dto.StockDtos.StockPolicy request) {
+        return new com.csme.shared.dto.StockDtos.StockPolicy(stock.setNegativeStockAllowed(request != null && request.allowNegativeStock()));
+    }
+
+    @RequiresPermission(module = ErpModule.STOCK, action = Action.VIEW)
     @GetMapping(ApiRoutes.STOCK_LEVELS)
     public List<StockLevelDto> levels(@RequestParam(required = false) UUID warehouseId) {
         return stock.levels(warehouseId);

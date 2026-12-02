@@ -54,10 +54,42 @@ public final class LocalServerCheck {
             failures += check("création d'une agence", api.agencies().size() == 1);
             failures += check("tableau de bord", api.companySummary().agencies() == 1);
             failures += check("base refusée sans mot de passe", refusesWithoutPassword(server.databasePort()));
+            failures += businessFlow(api);
         }
 
         System.out.println(failures == 0 ? "MODE LOCAL : OK" : "MODE LOCAL : " + failures + " ÉCHEC(S)");
         System.exit(failures == 0 ? 0 : 1);
+    }
+
+    /** Parcours métier complet sur la base locale : produit, stock, caisse, vente comptoir, comptabilité équilibrée. */
+    private static int businessFlow(CsmeApi api) {
+        int failures = 0;
+        java.math.BigDecimal ten = java.math.BigDecimal.TEN;
+        var agency = api.agencies().getFirst();
+        var warehouse = api.createWarehouse(new com.csme.shared.dto.StockDtos.SaveWarehouseRequest("MAG", "Magasin", agency.id()));
+        var product = api.createProduct(new com.csme.shared.dto.CatalogDtos.SaveProductRequest(null, "6151100000017", "Eau 1,5 L", null,
+                null, null, "bouteille", new java.math.BigDecimal("250"), new java.math.BigDecimal("400"), java.math.BigDecimal.ZERO,
+                new java.math.BigDecimal("5"), true));
+        api.stockOperation(new com.csme.shared.dto.StockDtos.StockOperationRequest("ENTRY", product.id(), warehouse.id(),
+                new java.math.BigDecimal("48"), null, "BL-1", null));
+        var register = api.createCashRegister(new com.csme.shared.dto.CashDtos.SaveCashRegisterRequest("Caisse 1", agency.id()));
+        api.openCash(register.id(), new java.math.BigDecimal("10000"));
+        var cash = api.paymentMethods().stream().filter(m -> m.kind().equals("CASH")).findFirst().orElseThrow();
+        var customer = api.createCustomer(new com.csme.shared.dto.PartnerDtos.SaveCustomerRequest(null, "Client comptoir", "INDIVIDUAL",
+                null, null, null, null, null, null, null));
+        var invoice = api.checkout(new com.csme.shared.dto.TradeDtos.SaveDocumentRequest("INVOICE", customer.id(), warehouse.id(), null,
+                null, null, null, null, java.util.List.of(new com.csme.shared.dto.TradeDtos.LineInput(product.id(), null, ten, null, null, null))),
+                new com.csme.shared.dto.TradeDtos.PaymentRequest(new java.math.BigDecimal("4000"), cash.id(), null, null, register.id(), null, null));
+        failures += check("vente comptoir encaissée", "PAID".equals(invoice.status()) && invoice.number() != null);
+        failures += check("stock décrémenté", api.products().getFirst().stock().compareTo(new java.math.BigDecimal("38")) == 0);
+        var balance = api.trialBalance(null, null);
+        java.math.BigDecimal d = balance.stream().map(com.csme.shared.dto.FinanceDtos.TrialBalanceLine::debit)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        java.math.BigDecimal c = balance.stream().map(com.csme.shared.dto.FinanceDtos.TrialBalanceLine::credit)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        failures += check("comptabilité équilibrée", d.compareTo(c) == 0 && d.signum() > 0);
+        failures += check("tableau de bord métier", api.businessSummary().collectedToday().compareTo(new java.math.BigDecimal("4000")) == 0);
+        return failures;
     }
 
     private static CsmeApi api(LocalServer server) {

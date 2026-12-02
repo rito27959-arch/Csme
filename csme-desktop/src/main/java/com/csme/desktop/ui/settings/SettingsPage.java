@@ -84,11 +84,100 @@ public final class SettingsPage extends ViewModel implements Page {
             save.setOnAction(e -> save());
             header.getChildren().add(save);
         }
-        VBox page = new VBox(header, Ui.errorBanner(errorProperty()), columns, fixedCard);
+        VBox page = new VBox(header, Ui.errorBanner(errorProperty()), columns, fixedCard, managementRow());
         page.getStyleClass().add("csme-page");
         root = new ScrollPane(page);
         root.setFitToWidth(true);
         root.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    }
+
+    // ------------------------------------------------------------------ règles de gestion et moyens de paiement
+
+    private final javafx.collections.ObservableList<com.csme.shared.dto.TradeDtos.PaymentMethodDto> methods =
+            javafx.collections.FXCollections.observableArrayList();
+    private final javafx.scene.control.CheckBox negativeStock = new javafx.scene.control.CheckBox(
+            "Autoriser les sorties qui rendent le stock négatif");
+
+    private Node managementRow() {
+        boolean canManage = ctx.session().can(com.csme.shared.security.ErpModule.SETTINGS, com.csme.shared.security.Action.UPDATE);
+        negativeStock.setDisable(!canManage);
+        negativeStock.setOnAction(e -> {
+            boolean wanted = negativeStock.isSelected();
+            com.csme.desktop.ui.common.Kit.SheetVm vm = new com.csme.desktop.ui.common.Kit.SheetVm();
+            vm.errorProperty().addListener((o, a, m) -> {
+                if (m != null) {
+                    overlay.error(m);
+                    negativeStock.setSelected(!wanted);
+                }
+            });
+            vm.run(() -> ctx.api().setStockPolicy(wanted), p -> overlay.success(p.allowNegativeStock()
+                    ? "Le stock négatif est désormais autorisé." : "Le stock négatif est de nouveau bloqué."));
+        });
+        VBox policy = Ui.card(section("Règles de gestion"), negativeStock, Ui.caption("Désactivé par défaut : une vente ou une sortie est "
+                + "refusée si le stock disponible est insuffisant. À n'activer que si vous régularisez ensuite par inventaire."));
+
+        javafx.scene.control.ListView<com.csme.shared.dto.TradeDtos.PaymentMethodDto> list = new javafx.scene.control.ListView<>(methods);
+        list.setPrefHeight(230);
+        list.setCellFactory(l -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(com.csme.shared.dto.TradeDtos.PaymentMethodDto m, boolean empty) {
+                super.updateItem(m, empty);
+                setText(null);
+                if (empty || m == null) {
+                    setGraphic(null);
+                    return;
+                }
+                Label n = new Label(m.name());
+                n.getStyleClass().add("csme-cell-title");
+                javafx.scene.control.CheckBox active = new javafx.scene.control.CheckBox("Actif");
+                active.setSelected(m.active());
+                active.setDisable(!canManage);
+                active.setOnAction(e -> execute(() -> ctx.api().setPaymentMethodActive(m.id(), active.isSelected()),
+                        updated -> methods.replaceAll(x -> x.id().equals(updated.id()) ? updated : x)));
+                HBox row = new HBox(10, n, Ui.caption(KINDS.getOrDefault(m.kind(), m.kind())), Ui.spacer(), active);
+                row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+                setGraphic(row);
+            }
+        });
+        VBox payments = Ui.card(section("Moyens de paiement"), list);
+        if (canManage) {
+            TextField newName = new TextField();
+            newName.setPromptText("Wave, MTN MoMo, chèque certifié…");
+            HBox.setHgrow(newName, Priority.ALWAYS);
+            javafx.scene.control.ComboBox<String> kind = com.csme.desktop.ui.common.Kit.picker(
+                    java.util.List.of("CASH", "MOBILE_MONEY", "BANK_TRANSFER", "CARD", "CHEQUE", "OTHER"), KINDS::get, null);
+            kind.getSelectionModel().select("MOBILE_MONEY");
+            kind.setPrefWidth(170);
+            Button add = Ui.secondary("Ajouter", "plus");
+            add.setOnAction(e -> execute(() -> ctx.api().createPaymentMethod(newName.getText(), kind.getValue()), m -> {
+                methods.add(m);
+                newName.clear();
+                overlay.success("Moyen de paiement « " + m.name() + " » ajouté.");
+            }));
+            payments.getChildren().add(new HBox(8, newName, kind, add));
+        }
+        HBox row = new HBox(18, policy, payments);
+        HBox.setHgrow(policy, Priority.ALWAYS);
+        HBox.setHgrow(payments, Priority.ALWAYS);
+        policy.setPrefWidth(0);
+        payments.setPrefWidth(0);
+        return row;
+    }
+
+    private static final java.util.Map<String, String> KINDS = java.util.Map.of("CASH", "Espèces", "MOBILE_MONEY", "Mobile Money",
+            "BANK_TRANSFER", "Virement", "CARD", "Carte", "CHEQUE", "Chèque", "OTHER", "Autre");
+
+    private void loadManagement() {
+        com.csme.desktop.ui.common.Kit.SheetVm vm = new com.csme.desktop.ui.common.Kit.SheetVm();
+        vm.run(() -> new Object[] {ctx.api().paymentMethods(), ctx.session().can(com.csme.shared.security.ErpModule.STOCK,
+                com.csme.shared.security.Action.VIEW) ? ctx.api().stockPolicy() : null}, data -> {
+            @SuppressWarnings("unchecked")
+            java.util.List<com.csme.shared.dto.TradeDtos.PaymentMethodDto> list = (java.util.List<com.csme.shared.dto.TradeDtos.PaymentMethodDto>) data[0];
+            methods.setAll(list);
+            if (data[1] != null) {
+                negativeStock.setSelected(((com.csme.shared.dto.StockDtos.StockPolicy) data[1]).allowNegativeStock());
+            }
+        });
     }
 
     @Override
@@ -99,6 +188,7 @@ public final class SettingsPage extends ViewModel implements Page {
     @Override
     public void onShow() {
         execute(() -> ctx.api().companyProfile(), this::render);
+        loadManagement();
     }
 
     private void save() {

@@ -669,4 +669,12 @@ public final class CsmeApi {
     public OperationsDtos.BusinessSummary businessSummary() {
         return client.get(ApiRoutes.BUSINESS_SUMMARY, new TypeReference<>() { });
     }
+
+    public com.csme.shared.dto.StockDtos.StockPolicy stockPolicy() {
+        return client.get(ApiRoutes.STOCK_POLICY, new TypeReference<>() { });
+    }
+
+    public com.csme.shared.dto.StockDtos.StockPolicy setStockPolicy(boolean allow) {
+        return client.put(ApiRoutes.STOCK_POLICY, new com.csme.shared.dto.StockDtos.StockPolicy(allow), new TypeReference<>() { });
+    }
 }

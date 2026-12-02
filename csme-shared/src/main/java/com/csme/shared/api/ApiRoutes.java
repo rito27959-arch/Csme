@@ -84,6 +84,8 @@ public final class ApiRoutes {
     public static final String REPORTS_SALES = BASE + "/reports/sales";
     public static final String BUSINESS_SUMMARY = BASE + "/dashboard/business";
 
+    public static final String STOCK_POLICY = STOCK + "/policy";
+
     public static final String HEALTH = "/actuator/health";
 
     private ApiRoutes() {

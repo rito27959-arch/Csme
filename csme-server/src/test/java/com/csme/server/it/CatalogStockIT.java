@@ -136,6 +136,17 @@ class CatalogStockIT extends IntegrationTestBase {
         assertThat(history.items().getFirst().kind()).isEqualTo("ADJUSTMENT");
         assertThat(history.items().getFirst().userEmail()).isEqualTo(a.adminEmail());
 
+        // Politique de l'entreprise : le stock négatif peut être autorisé explicitement.
+        call(PUT(ApiRoutes.STOCK_POLICY), a.token(), new com.csme.shared.dto.StockDtos.StockPolicy(true), 200,
+                com.csme.shared.dto.StockDtos.StockPolicy.class);
+        MovementDto negative = call(POST(ApiRoutes.STOCK_OPERATIONS), a.token(), new StockOperationRequest("EXIT", water.id(),
+                main.id(), new BigDecimal("25"), null, null, null), 201, MovementDto.class);
+        assertThat(negative.balance()).isEqualByComparingTo("-5");
+        call(PUT(ApiRoutes.STOCK_POLICY), a.token(), new com.csme.shared.dto.StockDtos.StockPolicy(false), 200,
+                com.csme.shared.dto.StockDtos.StockPolicy.class);
+        call(POST(ApiRoutes.STOCK_OPERATIONS), a.token(), new StockOperationRequest("ENTRY", water.id(), main.id(),
+                new BigDecimal("25"), null, null, null), 201, MovementDto.class);
+
         // Un entrepôt non vide ne peut pas être fermé.
         perform(PATCH(ApiRoutes.WAREHOUSES + "/" + shop.id() + "/active"), a.token(),
                 new com.csme.shared.dto.CompanyDtos.SetActiveRequest(false), 422);

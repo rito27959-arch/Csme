@@ -332,6 +332,20 @@ public class StockService {
                 with(company(), "id", productId), Boolean.class));
     }
 
+    /** Politique de stock négatif de l'entreprise (désactivée par défaut). */
+    @Transactional(readOnly = true)
+    public boolean negativeStockAllowed() {
+        return allowNegative();
+    }
+
+    public boolean setNegativeStockAllowed(boolean allowed) {
+        jdbc.update("update companies set allow_negative_stock = :allowed, updated_at = now() where id = :company",
+                with(company(), "allowed", allowed));
+        audit.success("COMPANY_POLICY_UPDATED", "Company", PartnerService.company().get("company"), null,
+                Map.of("allowNegativeStock", allowed));
+        return allowNegative();
+    }
+
     private boolean allowNegative() {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "select allow_negative_stock from companies where id = :company", company(), Boolean.class));

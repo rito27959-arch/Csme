@@ -54,4 +54,8 @@ public final class StockDtos {
     public record StockOverview(BigDecimal totalValue, long trackedProducts, long lowStock, long outOfStock,
                                 long movementsToday) {
     }
+
+    /** Politique de l'entreprise : autoriser ou non les sorties qui rendent le stock négatif. */
+    public record StockPolicy(boolean allowNegativeStock) {
+    }
 }

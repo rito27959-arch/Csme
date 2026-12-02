@@ -18,7 +18,7 @@ public enum Destination {
     SALES("Ventes", "receipt", ErpModule.SALES, true, "green", "Commerce"),
     CUSTOMERS("Clients", "person", ErpModule.CUSTOMERS, true, "pink", "Commerce"),
     CASH("Caisse", "cash", ErpModule.CASH, true, "mint", "Commerce"),
-    MARKETING("Marketing", "megaphone", ErpModule.MARKETING, false, "orange", "Commerce"),
+    MARKETING("Marketing", "megaphone", ErpModule.MARKETING, true, "orange", "Commerce"),
 
     PURCHASES("Achats", "cart", ErpModule.PURCHASES, true, "purple", "Approvisionnement"),
     SUPPLIERS("Fournisseurs", "truck", ErpModule.SUPPLIERS, true, "brown", "Approvisionnement"),
@@ -27,11 +27,11 @@ public enum Destination {
 
     FINANCE("Finances", "bank", ErpModule.FINANCE, true, "green", "Finance"),
     ACCOUNTING("Comptabilité", "book", ErpModule.ACCOUNTING, true, "blue", "Finance"),
-    REPORTS("Rapports", "chart", ErpModule.REPORTS, false, "indigo", "Finance"),
+    REPORTS("Rapports", "chart", ErpModule.REPORTS, true, "indigo", "Finance"),
 
-    HR("Ressources humaines", "briefcase", ErpModule.HR, false, "teal", "Ressources"),
-    ASSETS("Patrimoine", "car", ErpModule.ASSETS, false, "brown", "Ressources"),
-    PRODUCTIVITY("Productivité", "tasks", ErpModule.PRODUCTIVITY, false, "purple", "Ressources"),
+    HR("Ressources humaines", "briefcase", ErpModule.HR, true, "teal", "Ressources"),
+    ASSETS("Patrimoine", "car", ErpModule.ASSETS, true, "brown", "Ressources"),
+    PRODUCTIVITY("Productivité", "tasks", ErpModule.PRODUCTIVITY, true, "purple", "Ressources"),
 
     AGENCIES("Agences", "pin", ErpModule.AGENCIES, true, "red", "Organisation"),
     DEPARTMENTS("Départements", "layers", ErpModule.DEPARTMENTS, true, "orange", "Organisation"),

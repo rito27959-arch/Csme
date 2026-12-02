@@ -183,6 +183,11 @@ public final class MainShell implements Navigator {
             case CASH -> new com.csme.desktop.ui.cash.CashPage(ctx, overlay);
             case FINANCE -> new com.csme.desktop.ui.finance.FinancePage(ctx, overlay);
             case ACCOUNTING -> new com.csme.desktop.ui.finance.AccountingPage(ctx, overlay);
+            case HR -> new com.csme.desktop.ui.hr.HrPage(ctx, overlay);
+            case ASSETS -> new com.csme.desktop.ui.operations.AssetsPage(ctx, overlay);
+            case MARKETING -> new com.csme.desktop.ui.operations.MarketingPage(ctx, overlay);
+            case PRODUCTIVITY -> new com.csme.desktop.ui.operations.TasksPage(ctx, overlay);
+            case REPORTS -> new com.csme.desktop.ui.operations.ReportsPage(ctx, overlay);
             default -> null;
         };
     }
@@ -248,6 +253,15 @@ public final class MainShell implements Navigator {
         addCreate(commands, Destination.SUPPLIERS, ErpModule.SUPPLIERS, "Nouveau fournisseur");
         addCreate(commands, Destination.PRODUCTS, ErpModule.PRODUCTS, "Nouveau produit");
         addCreate(commands, Destination.STOCK, ErpModule.STOCK, "Entrée de stock");
+        addCreate(commands, Destination.SALES, ErpModule.SALES, "Nouvelle facture");
+        addCreate(commands, Destination.PURCHASES, ErpModule.PURCHASES, "Nouveau bon de commande");
+        addCreate(commands, Destination.CASH, ErpModule.CASH, "Vente comptoir");
+        addCreate(commands, Destination.FINANCE, ErpModule.FINANCE, "Nouvelle dépense");
+        addCreate(commands, Destination.ACCOUNTING, ErpModule.ACCOUNTING, "Écriture comptable");
+        addCreate(commands, Destination.HR, ErpModule.HR, "Nouvel employé");
+        addCreate(commands, Destination.ASSETS, ErpModule.ASSETS, "Nouveau bien");
+        addCreate(commands, Destination.MARKETING, ErpModule.CUSTOMERS, "Nouvelle opportunité");
+        addCreate(commands, Destination.PRODUCTIVITY, ErpModule.PRODUCTIVITY, "Nouvelle tâche");
         commands.add(new CommandPalette.Command(ctx.theme().darkProperty().get() ? "Passer en mode clair" : "Passer en mode sombre",
                 "Apparence", ctx.theme().darkProperty().get() ? "sun" : "moon", "graphite", null, this::toggleTheme));
         commands.add(new CommandPalette.Command("Changer mon mot de passe", "Compte", "key", "gray", null,
