@@ -53,6 +53,7 @@ public final class Kit {
             node = new VBox(8, head, value, note);
             node.getStyleClass().addAll("csme-card", "csme-stat");
             node.setMinWidth(0);
+            node.setPrefWidth(0); // cartes de largeur égale, quelle que soit la longueur du texte
             HBox.setHgrow(node, Priority.ALWAYS);
             node.setMaxWidth(Double.MAX_VALUE);
         }
@@ -97,6 +98,7 @@ public final class Kit {
             ToggleGroup group = new ToggleGroup();
             node.getStyleClass().add("csme-segmented");
             node.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+            node.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
             node.setAlignment(Pos.CENTER_LEFT);
             for (T option : options) {
                 ToggleButton b = new ToggleButton(label.apply(option));

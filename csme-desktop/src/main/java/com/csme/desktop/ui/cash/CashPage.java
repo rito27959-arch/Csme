@@ -77,14 +77,13 @@ public final class CashPage extends ViewModel implements Page {
         TableView<CashSessionDto> table = Tables.table(Ui.emptyState("clock", "Aucune session", "Chaque ouverture de caisse crée une "
                 + "session ; sa clôture compare les espèces comptées au montant théorique.", null));
         table.getColumns().addAll(List.of(
-                Tables.titled("Caisse", CashSessionDto::registerName, s -> "Ouverte par " + s.openedBy()),
-                Tables.text("Ouverture", s -> Formats.dateTime(s.openedAt())),
-                Tables.text("Clôture", s -> s.closedAt() == null ? "En cours" : Formats.dateTime(s.closedAt())),
-                Tables.number("Fond", CashSessionDto::openingFloat, Formats::money),
-                Tables.number("Entrées", CashSessionDto::receipts, Formats::money),
-                Tables.number("Sorties", CashSessionDto::disbursements, Formats::money),
-                Tables.number("Théorique", CashSessionDto::expectedCash, Formats::money),
-                Tables.number("Compté", CashSessionDto::countedCash, v -> v == null ? "—" : Formats.money(v)),
+                Tables.width(Tables.titled("Caisse", CashSessionDto::registerName, s -> "Ouverte par " + s.openedBy()), 190, 220),
+                Tables.width(Tables.text("Ouverture", s -> Formats.dateTime(s.openedAt())), 120, 125),
+                Tables.width(Tables.text("Clôture", s -> s.closedAt() == null ? "En cours" : Formats.dateTime(s.closedAt())), 120, 125),
+                Tables.width(Tables.number("Entrées", CashSessionDto::receipts, Formats::money), 110, 115),
+                Tables.width(Tables.number("Sorties", CashSessionDto::disbursements, Formats::money), 110, 115),
+                Tables.width(Tables.number("Théorique", CashSessionDto::expectedCash, Formats::money), 110, 115),
+                Tables.width(Tables.number("Compté", CashSessionDto::countedCash, v -> v == null ? "—" : Formats.money(v)), 110, 115),
                 Tables.node("Écart", s -> s.difference() == null ? Ui.badge("Ouverte", "accent")
                         : s.difference().signum() == 0 ? Ui.badge("Juste", "success")
                         : Ui.badge((s.difference().signum() > 0 ? "+" : "") + Formats.money(s.difference()), "danger"))));
@@ -177,7 +176,7 @@ public final class CashPage extends ViewModel implements Page {
                 op.setOnAction(e -> openOperation(r));
                 buttons.getChildren().add(op);
             }
-            Button detail = Ui.secondary("Détail", "file");
+            Button detail = Ui.iconButton("file", "Détail de la session");
             detail.setOnAction(e -> showSession(r.openSessionId()));
             buttons.getChildren().add(detail);
             if (canClose) {

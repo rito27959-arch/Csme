@@ -137,11 +137,13 @@ public final class CompanyDashboardPage extends ViewModel implements Page {
             javafx.scene.control.Label n = new javafx.scene.control.Label(rank++ + ".  " + p.label());
             javafx.scene.control.Label a = new javafx.scene.control.Label(com.csme.desktop.ui.common.Formats.money(p.amount()));
             a.getStyleClass().add("csme-semibold");
-            HBox line = new HBox(8, n, Ui.spacer(), Ui.caption(com.csme.desktop.ui.common.Formats.qty(p.quantity()) + " u."), a);
+            a.setMinWidth(Region.USE_PREF_SIZE);
+            n.setMinWidth(60);
+            HBox line = new HBox(8, n, Ui.spacer(), a);
             top.getChildren().add(line);
         }
-        top.setMinWidth(320);
-        top.setPrefWidth(360);
+        top.setMinWidth(360);
+        top.setPrefWidth(400);
         HBox row = new HBox(18, sales, top);
         HBox.setHgrow(sales, Priority.ALWAYS);
         body.getChildren().add(index, row);

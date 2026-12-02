@@ -91,8 +91,8 @@ public final class Kanban<T> {
                 column.getChildren().add(Ui.caption(f));
             }
             column.getStyleClass().add("csme-kanban-column");
-            column.setMinWidth(230);
-            column.setPrefWidth(250);
+            column.setMinWidth(165);
+            column.setPrefWidth(230);
             HBox.setHgrow(column, Priority.ALWAYS);
             column.setMaxWidth(Double.MAX_VALUE);
             if (onMove != null) {

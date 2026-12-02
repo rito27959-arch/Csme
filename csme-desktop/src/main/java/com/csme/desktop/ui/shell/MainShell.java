@@ -87,6 +87,12 @@ public final class MainShell implements Navigator {
         this.monitor = new ConnectionMonitor(ctx.api().client());
         root.getStyleClass().add("csme-window");
         content.getStyleClass().add("csme-content");
+        // La zone de contenu ne pousse jamais la fenêtre : ce qui dépasse est rogné (les pages longues défilent).
+        content.setMinHeight(0);
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+        clip.widthProperty().bind(content.widthProperty());
+        clip.heightProperty().bind(content.heightProperty());
+        content.setClip(clip);
         VBox center = new VBox(topBar(), content);
         VBox.setVgrow(content, Priority.ALWAYS);
         layout.setLeft(sidebar());
@@ -122,6 +128,9 @@ public final class MainShell implements Navigator {
             button.setSelected(true);
         }
         Node view = page.view();
+        if (view instanceof javafx.scene.layout.Region region) {
+            region.setMinHeight(0);
+        }
         content.getChildren().setAll(view);
         view.setOpacity(0);
         view.setTranslateY(6);

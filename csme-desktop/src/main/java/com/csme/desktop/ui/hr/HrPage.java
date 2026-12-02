@@ -176,10 +176,10 @@ public final class HrPage extends ViewModel implements Page {
         table.getColumns().addAll(List.of(
                 Tables.node("", e -> Ui.avatar(e.fullName(), 30)),
                 Tables.titled("Employé", EmployeeDto::fullName, e -> e.matricule() + (e.jobTitle() == null ? "" : " · " + e.jobTitle())),
-                Tables.text("Département", e -> Kit.dash(e.departmentName())),
-                Tables.node("Contrat", e -> Ui.badge(CONTRACTS.get(e.contractType())
-                        + (e.contractEnd() == null ? "" : " → " + Formats.date(e.contractEnd())), "accent")),
-                Tables.text("Embauche", e -> Formats.date(e.hireDate())),
+                Tables.width(Tables.text("Département", e -> Kit.dash(e.departmentName())), 120, 150),
+                Tables.width(Tables.node("Contrat", e -> Ui.badge(CONTRACTS.get(e.contractType())
+                        + (e.contractEnd() == null ? "" : " → " + Formats.date(e.contractEnd())), "accent")), 150, 160),
+                Tables.width(Tables.text("Embauche", e -> Formats.date(e.hireDate())), 92, 95),
                 Tables.number("Salaire de base", EmployeeDto::baseSalary, Formats::money),
                 Tables.number("Congés (j)", EmployeeDto::leaveBalance, Formats::qty),
                 Tables.node("Statut", e -> switch (e.status()) {
