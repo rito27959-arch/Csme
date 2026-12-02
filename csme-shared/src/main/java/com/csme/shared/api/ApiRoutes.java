@@ -71,6 +71,19 @@ public final class ApiRoutes {
     public static final String BUDGETS = FINANCE + "/budgets";
     public static final String AGING = FINANCE + "/aging";
 
+    public static final String HR = BASE + "/hr";
+    public static final String EMPLOYEES = HR + "/employees";
+    public static final String LEAVES = HR + "/leaves";
+    public static final String PAYROLL = HR + "/payroll";
+    public static final String PAYROLL_SETTINGS = HR + "/payroll-settings";
+    public static final String HR_OVERVIEW = HR + "/overview";
+    public static final String ASSETS = BASE + "/assets";
+    public static final String OPPORTUNITIES = BASE + "/crm/opportunities";
+    public static final String CAMPAIGNS = BASE + "/marketing/campaigns";
+    public static final String TASKS = BASE + "/tasks";
+    public static final String REPORTS_SALES = BASE + "/reports/sales";
+    public static final String BUSINESS_SUMMARY = BASE + "/dashboard/business";
+
     public static final String HEALTH = "/actuator/health";
 
     private ApiRoutes() {

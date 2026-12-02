@@ -126,6 +126,7 @@ public class AccountingService {
     }
 
     public EntryDto manualEntry(ManualEntryRequest r) {
+        ledger.ensureChart();
         Checks.start()
                 .rule(r != null && r.journal() != null && JOURNALS.contains(r.journal()), "journal", "Journal inconnu.")
                 .required("label", r == null ? null : r.label(), "Le libellé")
@@ -296,7 +297,6 @@ public class AccountingService {
     }
 
     private Map<String, String> accountNames() {
-        ledger.ensureChart();
         Map<String, String> names = new HashMap<>();
         jdbc.query("select code, name from accounts where company_id = :company", company(), rs -> {
             names.put(rs.getString(1), rs.getString(2));

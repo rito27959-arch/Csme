@@ -62,6 +62,7 @@ public class LedgerService {
             new String[] {"401", "Fournisseurs", "LIABILITY"},
             new String[] {"411", "Clients", "ASSET"},
             new String[] {"422", "Personnel, rémunérations dues", "LIABILITY"},
+            new String[] {"425", "Personnel, avances et acomptes", "ASSET"},
             new String[] {"431", "Sécurité sociale", "LIABILITY"},
             new String[] {"4431", "État, TVA facturée", "LIABILITY"},
             new String[] {"4452", "État, TVA récupérable sur achats", "ASSET"},
