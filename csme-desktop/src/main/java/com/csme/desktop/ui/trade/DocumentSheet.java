@@ -156,8 +156,8 @@ public final class DocumentSheet {
         HBox bar = new HBox(8, buttons.toArray(Node[]::new));
         bar.setAlignment(Pos.CENTER_LEFT);
 
-        VBox content = new VBox(14, Ui.errorBanner(vm.errorProperty()), paper, bar);
-        overlay.sheet(side.singular(d.kind()) + (d.number() == null ? " (brouillon)" : " " + d.number()), content, 900);
+        VBox content = new VBox(14, Ui.errorBanner(vm.errorProperty()), paper);
+        overlay.sheet(side.singular(d.kind()) + (d.number() == null ? " (brouillon)" : " " + d.number()), content, 940, (Node) bar);
     }
 
     private void reopen(DocumentDto d) {
@@ -215,7 +215,7 @@ public final class DocumentSheet {
         table.setHgap(0);
         table.setVgap(0);
         String[] heads = {"Désignation", "Qté", "Prix unitaire", "Remise", "Taxe", "Montant HT"};
-        double[] widths = {320, 70, 120, 70, 70, 130};
+        double[] widths = {300, 110, 120, 70, 80, 130};
         for (int i = 0; i < heads.length; i++) {
             ColumnConstraints c = new ColumnConstraints(widths[i]);
             c.setHgrow(i == 0 ? Priority.ALWAYS : Priority.NEVER);
@@ -240,6 +240,10 @@ public final class DocumentSheet {
                 if (cells[i] instanceof javafx.scene.layout.Region reg) {
                     reg.getStyleClass().add("csme-paper-cell");
                     reg.setMaxWidth(Double.MAX_VALUE);
+                    reg.setMaxHeight(Double.MAX_VALUE);
+                }
+                if (cells[i] instanceof VBox box) {
+                    box.setAlignment(Pos.CENTER_LEFT);
                 }
                 if (cells[i] instanceof Label lab) {
                     lab.setAlignment(i == 0 ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
@@ -377,7 +381,7 @@ public final class DocumentSheet {
             }
             ComboBox<BankAccountDto> bank = Kit.picker(banks, BankAccountDto::name, "Compte bancaire (facultatif)");
             TextField reference = Kit.text(null, "N° de transaction, de chèque…");
-            DatePicker date = new DatePicker(LocalDate.now());
+            DatePicker date = Kit.date(LocalDate.now());
             date.setMaxWidth(Double.MAX_VALUE);
             Ui.Form form = new Ui.Form()
                     .full(Ui.caption("Reste à payer : " + Formats.money(d.due())))

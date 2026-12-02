@@ -68,6 +68,29 @@ public final class Overlay {
         modal.show(sheet);
     }
 
+    /** Feuille large dont le pied (barre d'actions libre) reste visible sous le contenu défilant. */
+    public void sheet(String title, Node content, double width, Node footer) {
+        javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("csme-sheet-scroll");
+        scroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.maxHeightProperty().bind(javafx.beans.binding.Bindings.max(200,
+                javafx.beans.binding.Bindings.subtract(root.heightProperty(), 250)));
+        if (content instanceof javafx.scene.layout.Region r) {
+            scroll.prefViewportHeightProperty().bind(r.heightProperty());
+        }
+        Label heading = new Label(title);
+        heading.getStyleClass().add("csme-sheet-title");
+        VBox sheet = new VBox(16, heading, scroll, footer);
+        sheet.getStyleClass().add("csme-sheet");
+        sheet.setPadding(new Insets(24, 26, 22, 26));
+        sheet.setMaxWidth(width);
+        sheet.setPrefWidth(width);
+        sheet.setMaxHeight(VBox.USE_PREF_SIZE);
+        StackPane.setMargin(sheet, new Insets(40, 0, 0, 0));
+        modal.show(sheet);
+    }
+
     /** Feuille plus large, avec défilement si le contenu dépasse la hauteur de la fenêtre. */
     public void sheet(String title, Node content, double width, Button... buttons) {
         javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(content);

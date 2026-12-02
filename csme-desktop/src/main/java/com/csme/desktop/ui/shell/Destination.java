@@ -17,7 +17,7 @@ public enum Destination {
 
     SALES("Ventes", "receipt", ErpModule.SALES, true, "green", "Commerce"),
     CUSTOMERS("Clients", "person", ErpModule.CUSTOMERS, true, "pink", "Commerce"),
-    CASH("Caisse", "cash", ErpModule.CASH, false, "mint", "Commerce"),
+    CASH("Caisse", "cash", ErpModule.CASH, true, "mint", "Commerce"),
     MARKETING("Marketing", "megaphone", ErpModule.MARKETING, false, "orange", "Commerce"),
 
     PURCHASES("Achats", "cart", ErpModule.PURCHASES, true, "purple", "Approvisionnement"),
@@ -25,8 +25,8 @@ public enum Destination {
     PRODUCTS("Produits", "tag", ErpModule.PRODUCTS, true, "orange", "Approvisionnement"),
     STOCK("Stocks", "box", ErpModule.STOCK, true, "teal", "Approvisionnement"),
 
-    FINANCE("Finances", "bank", ErpModule.FINANCE, false, "green", "Finance"),
-    ACCOUNTING("Comptabilité", "book", ErpModule.ACCOUNTING, false, "blue", "Finance"),
+    FINANCE("Finances", "bank", ErpModule.FINANCE, true, "green", "Finance"),
+    ACCOUNTING("Comptabilité", "book", ErpModule.ACCOUNTING, true, "blue", "Finance"),
     REPORTS("Rapports", "chart", ErpModule.REPORTS, false, "indigo", "Finance"),
 
     HR("Ressources humaines", "briefcase", ErpModule.HR, false, "teal", "Ressources"),

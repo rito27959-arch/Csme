@@ -199,6 +199,34 @@ public final class Kit {
         return Formats.parse(field.getText());
     }
 
+    private static final java.time.format.DateTimeFormatter FR_DATE = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    /** Sélecteur de date au format français, quelle que soit la langue du système. */
+    public static javafx.scene.control.DatePicker date(java.time.LocalDate value) {
+        javafx.scene.control.DatePicker picker = new javafx.scene.control.DatePicker(value);
+        picker.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(java.time.LocalDate d) {
+                return d == null ? "" : FR_DATE.format(d);
+            }
+
+            @Override
+            public java.time.LocalDate fromString(String s) {
+                if (s == null || s.isBlank()) {
+                    return null;
+                }
+                try {
+                    return java.time.LocalDate.parse(s.strip(), FR_DATE);
+                } catch (java.time.format.DateTimeParseException e) {
+                    throw new IllegalArgumentException("Date invalide : « " + s.strip() + " » (format jj/mm/aaaa).");
+                }
+            }
+        });
+        picker.setPromptText("jj/mm/aaaa");
+        picker.setMaxWidth(Double.MAX_VALUE);
+        return picker;
+    }
+
     public static TextArea area(String value, int rows) {
         TextArea a = new TextArea(value == null ? "" : value);
         a.setPrefRowCount(rows);

@@ -180,6 +180,9 @@ public final class MainShell implements Navigator {
             case STOCK -> new com.csme.desktop.ui.stock.StockPage(ctx, overlay);
             case SALES -> new com.csme.desktop.ui.trade.TradePage(ctx, overlay, com.csme.desktop.ui.trade.TradeSide.SALES);
             case PURCHASES -> new com.csme.desktop.ui.trade.TradePage(ctx, overlay, com.csme.desktop.ui.trade.TradeSide.PURCHASES);
+            case CASH -> new com.csme.desktop.ui.cash.CashPage(ctx, overlay);
+            case FINANCE -> new com.csme.desktop.ui.finance.FinancePage(ctx, overlay);
+            case ACCOUNTING -> new com.csme.desktop.ui.finance.AccountingPage(ctx, overlay);
             default -> null;
         };
     }

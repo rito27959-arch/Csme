@@ -90,16 +90,16 @@ public final class TradePage extends ViewModel implements Page {
                 side.sale() ? "Établissez un devis ou une facture : le stock, l'encours client et la comptabilité suivent automatiquement."
                         : "Passez une commande à un fournisseur, réceptionnez-la, puis enregistrez sa facture et son règlement.", null));
         table.getColumns().addAll(List.of(
-                Tables.titled("Document", d -> d.number() == null ? "Brouillon" : d.number(),
-                        d -> side.singular(d.kind()) + (d.sourceNumber() == null ? "" : " · depuis " + d.sourceNumber())),
-                Tables.text(side.partnerLabel(), d -> Kit.dash(d.partnerName())),
-                Tables.text("Date", d -> Formats.date(d.issueDate())),
-                Tables.text("Échéance", d -> Formats.date(d.dueDate())),
-                Tables.number("Total TTC", DocumentSummary::total, Formats::money),
-                Tables.number("Reste dû", DocumentSummary::due, v -> v.signum() == 0 ? "—" : Formats.money(v)),
-                Tables.node("Statut", d -> Ui.badge(side.statusOf(d), side.toneOf(d)))));
+                Tables.width(Tables.titled("Document", d -> d.number() == null ? "Brouillon" : d.number(),
+                        d -> side.singular(d.kind()) + (d.sourceNumber() == null ? "" : " · depuis " + d.sourceNumber())), 170, 190),
+                Tables.width(Tables.text(side.partnerLabel(), d -> Kit.dash(d.partnerName())), 140, 200),
+                Tables.width(Tables.text("Date", d -> Formats.date(d.issueDate())), 92, 92),
+                Tables.width(Tables.text("Échéance", d -> Formats.date(d.dueDate())), 92, 92),
+                Tables.width(Tables.number("Total TTC", DocumentSummary::total, Formats::money), 120, 130),
+                Tables.width(Tables.number("Reste dû", DocumentSummary::due, v -> v.signum() == 0 ? "—" : Formats.money(v)), 110, 120),
+                Tables.width(Tables.node("Statut", d -> Ui.badge(side.statusOf(d), side.toneOf(d))), 130, 140)));
         if (side.sale()) {
-            table.getColumns().add(4, Tables.text("Commercial", d -> Kit.dash(d.salesperson())));
+            table.getColumns().add(4, Tables.width(Tables.text("Commercial", d -> Kit.dash(d.salesperson())), 110, 140));
         }
         Tables.onDoubleClick(table, d -> sheet().open(d.id()));
         table.getColumns().add(Tables.menuColumn(d -> Ui.rowMenu(Ui.menuItem("Ouvrir", "file", () -> sheet().open(d.id())))));

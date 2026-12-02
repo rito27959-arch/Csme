@@ -142,8 +142,8 @@ public final class DocumentEditor {
         } else if (side.sale()) {
             Kit.select(salesperson, SalespersonDto::id, ctx.session().user().id());
         }
-        DatePicker issue = new DatePicker(existing == null ? LocalDate.now() : existing.issueDate());
-        DatePicker due = new DatePicker(existing == null ? (kind.equals("INVOICE") && !checkout ? LocalDate.now().plusDays(30) : null)
+        DatePicker issue = Kit.date(existing == null ? LocalDate.now() : existing.issueDate());
+        DatePicker due = Kit.date(existing == null ? (kind.equals("INVOICE") && !checkout ? LocalDate.now().plusDays(30) : null)
                 : existing.dueDate());
         issue.setMaxWidth(Double.MAX_VALUE);
         due.setMaxWidth(Double.MAX_VALUE);

@@ -125,4 +125,11 @@ public final class Tables {
         col.setComparator((a, b) -> String.CASE_INSENSITIVE_ORDER.compare(main.apply(a), main.apply(b)));
         return col;
     }
+
+    /** Largeurs d'une colonne (minimale, préférée) ; la politique de redimensionnement répartit le reste. */
+    public static <S, T> TableColumn<S, T> width(TableColumn<S, T> col, double min, double pref) {
+        col.setMinWidth(min);
+        col.setPrefWidth(pref);
+        return col;
+    }
 }
