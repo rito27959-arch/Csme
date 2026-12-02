@@ -242,14 +242,15 @@ public class AuthService {
     }
 
     private CurrentUser currentUser(AppUser user) {
-        String companyName = user.getCompanyId() == null ? "Plateforme CSME"
-                : companies.findById(user.getCompanyId()).map(Company::getName).orElse("");
+        Company company = user.getCompanyId() == null ? null : companies.findById(user.getCompanyId()).orElse(null);
+        String companyName = user.getCompanyId() == null ? "Plateforme CSME" : company == null ? "" : company.getName();
+        String currency = company == null ? "XAF" : company.getCurrency();
         return new CurrentUser(
                 user.getId(), user.getEmail(), user.getFullName(), user.getJobTitle(), user.getCompanyId(), companyName,
                 user.isSuperAdmin(), Dtos.authorities(user.effectivePermissions()),
                 user.getAgencies().stream().filter(Agency::isActive)
                         .sorted(Comparator.comparing(Agency::getName)).map(Dtos::agencyRef).toList(),
-                user.getLastLoginAt());
+                user.getLastLoginAt(), currency);
     }
 
     private static TokenResponse unwrap(Attempt outcome) {

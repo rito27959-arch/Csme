@@ -46,7 +46,8 @@ public final class AuthDtos {
             boolean superAdmin,
             Set<String> permissions,
             List<AgencyRef> agencies,
-            Instant lastLoginAt) {
+            Instant lastLoginAt,
+            String currency) {
 
         public CurrentUser {
             permissions = permissions == null ? Set.of() : Set.copyOf(permissions);

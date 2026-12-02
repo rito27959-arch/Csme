@@ -29,6 +29,19 @@ public final class ApiRoutes {
     public static final String ROLES = BASE + "/roles";
     public static final String AUDIT = BASE + "/audit";
 
+    public static final String CUSTOMERS = BASE + "/customers";
+    public static final String SUPPLIERS = BASE + "/suppliers";
+    public static final String CATEGORIES = BASE + "/categories";
+    public static final String PRODUCTS = BASE + "/products";
+    public static final String WAREHOUSES = BASE + "/warehouses";
+    public static final String STOCK = BASE + "/stock";
+    public static final String STOCK_LEVELS = STOCK + "/levels";
+    public static final String STOCK_MOVEMENTS = STOCK + "/movements";
+    public static final String STOCK_OPERATIONS = STOCK + "/operations";
+    public static final String STOCK_TRANSFERS = STOCK + "/transfers";
+    public static final String STOCK_INVENTORIES = STOCK + "/inventories";
+    public static final String STOCK_OVERVIEW = STOCK + "/overview";
+
     public static final String HEALTH = "/actuator/health";
 
     private ApiRoutes() {
