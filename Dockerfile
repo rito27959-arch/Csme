@@ -1,23 +1,19 @@
-# =====================================================================================
-# Image du serveur CSME ERP (API). Construite par Railway ou tout hébergeur Docker.
-#   docker build -t csme-server .
-# =====================================================================================
-FROM maven:3.9-eclipse-temurin-21 AS build
-WORKDIR /src
+# Build the Spring Boot API from the Maven multi-module repository.
+FROM maven:3.9.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
 COPY pom.xml .
 COPY csme-shared/pom.xml csme-shared/pom.xml
 COPY csme-server/pom.xml csme-server/pom.xml
 COPY csme-desktop/pom.xml csme-desktop/pom.xml
-RUN mvn -B -q -ntp -pl csme-server -am dependency:go-offline || true
-COPY csme-shared csme-shared
-COPY csme-server csme-server
-RUN mvn -B -ntp -pl csme-server -am package -DskipTests
+RUN mvn -B -N dependency:go-offline
+COPY csme-shared/src csme-shared/src
+COPY csme-server/src csme-server/src
+RUN mvn -B -pl csme-server -am package -DskipTests
 
+# Small Java 21 runtime image.
 FROM eclipse-temurin:21-jre
-RUN useradd --system --uid 10001 csme
 WORKDIR /app
-COPY --from=build /src/csme-server/target/csme-server-exec.jar /app/csme-server.jar
-USER csme
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+COPY --from=build /workspace/csme-server/target/csme-server-exec.jar /app/app.jar
+ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/csme-server.jar"]
+ENTRYPOINT ["sh", "-c", "exec java -XX:MaxRAMPercentage=75.0 -Dserver.port=${PORT:-8080} -jar /app/app.jar"]
